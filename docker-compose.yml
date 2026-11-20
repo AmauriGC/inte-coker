@@ -1,6 +1,6 @@
 # GC-Confort completo en Docker: MySQL + back (Spring Boot) + front (nginx con la PWA).
 # Uso (desde la raíz, con el .env lleno):  docker compose up -d --build
-# Front: http://localhost:${FRONT_PORT}   Back (Swagger, health): http://localhost:${BACK_PORT}
+# Front: http://localhost:${FRONT_PORT}   Back (Swagger, health, solo local): http://localhost:${BACK_PORT}
 # Jenkins usa este mismo archivo con otro nombre de proyecto y otros puertos por ambiente.
 
 name: gc-confort
@@ -46,11 +46,14 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en el .env}
       SEMILLA_CATALOGO: ${SEMILLA_CATALOGO:-true}
       # Los enlaces de los correos apuntan al front de este ambiente.
-      FRONTEND_URL: http://localhost:${FRONT_PORT:-8088}
+      # En EC2 se define PUBLIC_URL (http://<ip-elastica> o, con dominio, https://<dominio>).
+      FRONTEND_URL: ${PUBLIC_URL:-http://localhost:${FRONT_PORT:-8088}}
     volumes:
       - archivos:/app/uploads
+    # Solo en 127.0.0.1: Swagger y health desde la propia máquina. Desde fuera todo entra por
+    # nginx (front), así en EC2 el back no queda expuesto aunque el security group lo permita.
     ports:
-      - "${BACK_PORT:-8089}:8080"
+      - "127.0.0.1:${BACK_PORT:-8089}:8080"
     restart: unless-stopped
 
   front:
