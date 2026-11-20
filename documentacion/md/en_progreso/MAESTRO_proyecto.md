@@ -91,7 +91,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 20 | `md/hechos/FASE_20_cuentas.md` | hecho |
 | 21 | `md/hechos/FASE_21_vistas_por_rol.md` | hecho |
 | 22 | `md/hechos/FASE_22_pwa.md` | hecho |
-| 23 | `md/pendientes/FASE_23_despliegue_ec2.md` | pendiente |
+| 23 | `md/en_progreso/FASE_23_despliegue_ec2.md` | en progreso |
 
 ## Pendientes después de las fases
 

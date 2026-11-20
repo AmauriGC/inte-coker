@@ -1,7 +1,7 @@
 # FASE 23 · Despliegue en EC2 con Jenkins
 
 - Maestro: MAESTRO_proyecto.md
-- Estado: Pendiente
+- Estado: En progreso
 - Fecha: 20/11/2026
 
 ## Objetivo
