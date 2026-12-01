@@ -88,4 +88,5 @@ laboratorio. Docker y Jenkins arrancan solos y los contenedores tienen
 
 - Dominio y HTTPS (`md/analisis/ANALISIS_https.md`): sin HTTPS no se registra el service
   worker ni funcionan la cámara y el GPS fuera de `localhost`. Dominio elegido:
-  `gc-conford.duckdns.org` (apunta a `34.202.187.146`); se hace en la siguiente fase.
+  `gc-conford.duckdns.org` (apunta a `34.202.187.146`). Hecho en la fase 24
+  (`FASE_24_https_ec2.md`).

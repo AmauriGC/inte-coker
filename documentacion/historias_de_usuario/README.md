@@ -95,7 +95,7 @@ no le quedan tareas abiertas ni historias que la bloqueen.
 | HU-S04 (#100) | Modelos 3D de ejemplo | Sistema | modelos | P1 | L | Hecha | — |
 | HU-S05 (#101) | Docker | Sistema | infra | P1 | M | Hecha | HU-S01 |
 | HU-S06 (#102) | Jenkins | Sistema | infra | P1 | M | Hecha | HU-S05 |
-| HU-S08 (#103) | HTTPS en la red local | Sistema | infra | P1 | M | Pendiente | HU-S05 |
+| HU-S08 (#103) | HTTPS con dominio | Sistema | infra | P1 | M | Hecha | HU-S05, HU-S14 |
 | HU-S09 (#104) | Webhook de GitHub para Jenkins | Sistema | infra | P2 | S | Hecha | HU-S06 |
 | HU-S10 (#105) | Primera versión estable | Sistema | infra | P0 | S | Hecha | HU-S06 |
 | HU-S14 (#256) | Despliegue en EC2 | Sistema | infra | P0 | M | Hecha | HU-S06, HU-S10 |

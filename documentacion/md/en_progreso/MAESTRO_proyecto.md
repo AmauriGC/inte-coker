@@ -63,6 +63,7 @@ el JWT y se validan con `@PreAuthorize`.
 - [x] Fase 21 — Cada rol con sus vistas: administrador supervisor y navegación por rol
 - [x] Fase 22 — PWA más sólida: errores por ruta, instalar en iPhone, red lenta, capturas e insignia
 - [x] Fase 23 — Despliegue en EC2 con Jenkins (tres contenedores)
+- [x] Fase 24 — HTTPS en EC2 con DuckDNS y Let's Encrypt
 
 ## Fases documentadas
 
@@ -92,6 +93,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 21 | `md/hechos/FASE_21_vistas_por_rol.md` | hecho |
 | 22 | `md/hechos/FASE_22_pwa.md` | hecho |
 | 23 | `md/hechos/FASE_23_despliegue_ec2.md` | hecho |
+| 24 | `md/hechos/FASE_24_https_ec2.md` | hecho |
 
 ## Pendientes después de las fases
 
