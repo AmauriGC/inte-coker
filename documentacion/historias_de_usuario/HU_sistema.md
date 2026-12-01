@@ -356,7 +356,7 @@ un nginx de proxy (fase 24).
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| auth | P2 | S | Pendiente | `ANALISIS_seguridad.md` #3 | #108 |
+| auth | P2 | S | Hecha | 25 | #108 |
 
 **Criterios de aceptación**
 
@@ -367,6 +367,6 @@ un nginx de proxy (fase 24).
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| back | Verificación y recuperación por evento después del commit con `@Async` | — | #251 |
+| back | Verificación y recuperación por evento después del commit con `@Async` | #267 | #251 |
 
 **Depende de:** HU-S02.

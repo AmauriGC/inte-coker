@@ -18,7 +18,7 @@ import java.util.Arrays;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -60,16 +60,17 @@ public abstract class PruebaIntegracion {
         return JsonPath.read(respuesta, "$.datos.accessToken");
     }
 
+    /** Token del correo de verificación. Se envía en segundo plano: espera hasta 5 s. */
     protected String tokenDeVerificacion(String email) {
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-        verify(correoService).enviarVerificacion(eq(email), anyString(), captor.capture());
+        verify(correoService, timeout(5000)).enviarVerificacion(eq(email), anyString(), captor.capture());
         return captor.getValue();
     }
 
     /** Token del último correo de invitación que recibió un transportista. */
     protected String tokenDeInvitacion(String email) {
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-        verify(correoService, atLeastOnce()).enviarInvitacion(eq(email), anyString(), anyString(), captor.capture());
+        verify(correoService, timeout(5000).atLeastOnce()).enviarInvitacion(eq(email), anyString(), anyString(), captor.capture());
         return captor.getValue();
     }
 
