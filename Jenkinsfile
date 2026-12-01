@@ -3,12 +3,17 @@
 // compose: las pruebas corren dentro de contenedores y el código entra con docker cp
 // (no con montajes, que fallan cuando Jenkins vive en otro contenedor).
 //
-// develop: pruebas del back con un MySQL desechable + lint y build del front.
-// test y main: lo mismo y despliegue con las etapas de la práctica gcca-pmng:
-//   parar servicios, eliminar imágenes, construir sin caché, levantar y prueba de humo.
-// Un job de pipeline simple (sin rama, como en EC2) se trata como main.
+// develop: pruebas del back con un MySQL desechable + lint y build del front (sin desplegar).
+// test:    lo mismo y despliegue con las etapas de la práctica gcca-pmng:
+//          parar servicios, eliminar imágenes, construir sin caché, levantar y prueba de humo.
+// main:    solo despliegue: es el mismo código que ya pasó las pruebas en test, y así la
+//          instancia no carga con otro MySQL, Maven y Node en producción.
+// Cualquier otra rama, o una rama que no se pueda saber, hace fallar el build.
 //
-// Credencial requerida: "gc-env" (Secret file) con el .env del ambiente.
+// La rama sale de BRANCH_NAME (job multibranch, como el Jenkins local) o de GIT_BRANCH
+// (job de Pipeline "from SCM", como en EC2: llega como "origin/test").
+//
+// Credenciales requeridas (Secret file), una por ambiente: "gc-env-test" y "gc-env-main".
 
 pipeline {
     agent any
@@ -20,14 +25,27 @@ pipeline {
         timeout(time: 60, unit: 'MINUTES')
     }
 
-    environment {
-        RAMA = "${env.BRANCH_NAME ?: 'main'}"
-        // Nombre de la red y los contenedores de este build. Docker no acepta "/": feat/x -> feat-x.
-        CI_ID = "gc-ci-${(env.BRANCH_NAME ?: 'main').replaceAll('[^A-Za-z0-9_.-]', '-')}-${env.BUILD_NUMBER}"
-    }
-
     stages {
+        stage('Preparar') {
+            steps {
+                script {
+                    def rama = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').replaceFirst('^origin/', '')
+                    if (!(rama in ['develop', 'test', 'main'])) {
+                        error("Rama no soportada: '${rama}'. El pipeline solo corre en develop, test y main.")
+                    }
+                    env.RAMA = rama
+                    env.CORRER_PRUEBAS = rama == 'main' ? 'false' : 'true'
+                    // Nombre de la red y los contenedores de pruebas de este build.
+                    env.CI_ID = "gc-ci-${rama}-${env.BUILD_NUMBER}"
+                    echo "Rama ${env.RAMA}; pruebas: ${env.CORRER_PRUEBAS}"
+                }
+            }
+        }
+
         stage('Back: pruebas') {
+            when {
+                expression { env.CORRER_PRUEBAS == 'true' }
+            }
             steps {
                 sh '''
                     docker network create "$CI_ID"
@@ -62,6 +80,9 @@ pipeline {
         }
 
         stage('Front: lint y build') {
+            when {
+                expression { env.CORRER_PRUEBAS == 'true' }
+            }
             steps {
                 sh '''
                     docker run -d --name "$CI_ID-front" -w /app -v gc-ci-npm:/root/.npm \
@@ -78,12 +99,13 @@ pipeline {
             }
             environment {
                 // El .env del ambiente (Secret file). Las variables de abajo le ganan al archivo.
-                ENV_FILE = credentials('gc-env')
+                ENV_FILE = credentials("gc-env-${env.RAMA}")
                 PROYECTO = "gc-${env.RAMA}"
                 TAG = "${env.RAMA}"
-                // main es producción (EC2): el front en el 80. test convive en el 8180.
-                FRONT_PORT = "${env.RAMA == 'main' ? '80' : '8180'}"
-                BACK_PORT = "${env.RAMA == 'main' ? '8281' : '8181'}"
+                // main es producción (EC2, instancia compartida con otros proyectos): front en el
+                // 8081 y back en el 8082 (solo 127.0.0.1). test (solo Jenkins local) en 8180/8181.
+                FRONT_PORT = "${env.RAMA == 'main' ? '8081' : '8180'}"
+                BACK_PORT = "${env.RAMA == 'main' ? '8082' : '8181'}"
             }
             stages {
                 stage('Parar servicios') {
@@ -137,8 +159,10 @@ pipeline {
     post {
         always {
             sh '''
-                docker rm -f "$CI_ID-mysql" "$CI_ID-back" "$CI_ID-front" > /dev/null 2>&1 || true
-                docker network rm "$CI_ID" > /dev/null 2>&1 || true
+                if [ -n "$CI_ID" ]; then
+                    docker rm -f "$CI_ID-mysql" "$CI_ID-back" "$CI_ID-front" > /dev/null 2>&1 || true
+                    docker network rm "$CI_ID" > /dev/null 2>&1 || true
+                fi
             '''
         }
         success { echo "Pipeline en verde (${env.RAMA} #${env.BUILD_NUMBER})" }
