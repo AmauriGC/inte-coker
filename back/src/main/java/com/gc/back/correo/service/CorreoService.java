@@ -22,7 +22,8 @@ import java.util.Map;
  * Envía los correos de la app. Con MAIL_ENABLED=false no envía nada y escribe el
  * enlace en el log, para probar en local sin SMTP.
  * Un fallo de envío no rompe la operación: se registra y el usuario puede pedir reenvío.
- * Los avisos de pedidos llegan por {@link AvisosCorreoListener}, en segundo plano.
+ * Los avisos de pedidos llegan por {@link AvisosCorreoListener} y los de la cuenta por
+ * {@link CorreosCuentaListener}, los dos en segundo plano.
  */
 @Slf4j
 @Service

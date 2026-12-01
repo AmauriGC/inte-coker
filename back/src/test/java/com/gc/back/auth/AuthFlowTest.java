@@ -10,8 +10,13 @@ import org.springframework.http.MediaType;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -103,7 +108,7 @@ class AuthFlowTest extends PruebaIntegracion {
 
         enviar("/api/auth/olvide-password", "{\"email\":\"%s\"}".formatted(email)).andExpect(status().isOk());
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-        verify(correoService).enviarRecuperacion(eq(email), anyString(), captor.capture());
+        verify(correoService, timeout(5000)).enviarRecuperacion(eq(email), anyString(), captor.capture());
         String cuerpo = "{\"token\":\"%s\",\"password\":\"Nueva2026x\"}".formatted(captor.getValue());
 
         enviar("/api/auth/restablecer-password", cuerpo).andExpect(status().isOk());
@@ -151,5 +156,20 @@ class AuthFlowTest extends PruebaIntegracion {
         mvc.perform(get("/api/roles").header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.datos", hasSize(4)));
+    }
+
+    @Test
+    void elCorreoDeVerificacionSaleEnSegundoPlano() throws Exception {
+        String email = "cliente.async@prueba.com";
+        AtomicReference<String> hilo = new AtomicReference<>();
+        doAnswer(inv -> {
+            hilo.set(Thread.currentThread().getName());
+            return inv.callRealMethod();
+        }).when(correoService).enviarVerificacion(eq(email), anyString(), anyString());
+
+        registrar("Ana Async", email, PASSWORD).andExpect(status().isCreated());
+
+        tokenDeVerificacion(email);
+        assertThat(hilo.get()).isNotNull().isNotEqualTo(Thread.currentThread().getName());
     }
 }
