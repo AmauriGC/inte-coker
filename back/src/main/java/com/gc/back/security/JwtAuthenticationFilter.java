@@ -46,10 +46,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void autenticar(String token, HttpServletRequest request) {
         try {
-            String email = jwtService.validarAccessToken(token);
-            UserDetails usuario = userDetailsService.loadUserByUsername(email);
+            TokenLeido leido = jwtService.validarAccessToken(token);
+            UserDetails usuario = userDetailsService.loadUserByUsername(leido.email());
             if (!usuario.isEnabled()) {
                 request.setAttribute(ATRIBUTO_ERROR, "Tu cuenta no está disponible");
+                return;
+            }
+            if (usuario instanceof UsuarioPrincipal principal && principal.sesionVersion() != leido.versionSesion()) {
+                request.setAttribute(ATRIBUTO_ERROR, "Tu sesión se cerró, vuelve a entrar");
                 return;
             }
             UsernamePasswordAuthenticationToken autenticacion =

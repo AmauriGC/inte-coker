@@ -133,8 +133,15 @@ public class UsuarioService {
     }
 
     @Transactional
+    /** Cambia la contraseña y cierra las sesiones abiertas con la anterior. */
     public void cambiarPassword(Usuario usuario, String passwordPlano) {
         usuario.setPassword(passwordEncoder.encode(passwordPlano));
+        cerrarSesiones(usuario);
+    }
+
+    /** Sube la versión de sesión: los access y refresh token emitidos antes dejan de servir. */
+    public void cerrarSesiones(Usuario usuario) {
+        usuario.setSesionVersion(usuario.getSesionVersion() + 1);
         usuarioRepository.save(usuario);
     }
 

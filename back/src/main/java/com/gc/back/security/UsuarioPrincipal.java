@@ -25,7 +25,8 @@ public record UsuarioPrincipal(
         String password,
         boolean habilitado,
         Set<String> roles,
-        Set<String> permisos
+        Set<String> permisos,
+        int sesionVersion
 ) implements UserDetails {
 
     public static UsuarioPrincipal desde(Usuario usuario) {
@@ -37,7 +38,7 @@ public record UsuarioPrincipal(
                 .map(Permiso::getNombre)
                 .collect(Collectors.toCollection(TreeSet::new));
         return new UsuarioPrincipal(usuario.getId(), usuario.getNombre(), usuario.getEmail(),
-                usuario.getPassword(), usuario.puedeEntrar(), roles, permisos);
+                usuario.getPassword(), usuario.puedeEntrar(), roles, permisos, usuario.getSesionVersion());
     }
 
     public boolean esAdmin() {

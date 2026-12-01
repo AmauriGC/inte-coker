@@ -66,7 +66,7 @@ el JWT y se validan con `@PreAuthorize`.
 - [x] Fase 24 — HTTPS en EC2 con DuckDNS y Let's Encrypt
 - [x] Fase 25 — Correos de cuenta en segundo plano
 - [x] Fase 26 — Límite de intentos al entrar
-- [ ] Fase 27 — Cerrar sesión en todos los dispositivos
+- [x] Fase 27 — Cerrar sesión en todos los dispositivos
 - [ ] Fase 28 — AR en el teléfono
 - [ ] Fase 29 — Notificaciones push
 
@@ -101,7 +101,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 24 | `md/hechos/FASE_24_https_ec2.md` | hecho |
 | 25 | `md/hechos/FASE_25_correos_segundo_plano.md` | hecho |
 | 26 | `md/hechos/FASE_26_limite_intentos.md` | hecho |
-| 27 | `md/pendientes/FASE_27_cerrar_sesion_todos.md` | pendiente |
+| 27 | `md/hechos/FASE_27_cerrar_sesion_todos.md` | hecho |
 | 28 | `md/pendientes/FASE_28_ar_telefono.md` | pendiente |
 | 29 | `md/pendientes/FASE_29_push.md` | pendiente |
 
