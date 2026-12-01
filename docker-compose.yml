@@ -8,6 +8,11 @@ name: gc-confort
 services:
   mysql:
     image: mysql:8.4
+    # Con los valores por defecto MySQL 8.4 ocupa unos 400 MB. Para instancias chicas (EC2) se
+    # baja el buffer pool y se apaga performance_schema; ambos se ajustan desde el .env.
+    command:
+      - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL:-128M}
+      - --performance-schema=${MYSQL_PERFORMANCE_SCHEMA:-OFF}
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
       MYSQL_DATABASE: ${DB_NAME:-catalogo_muebles}
@@ -44,7 +49,12 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@catalogo.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en el .env}
+      VENDEDOR_DEMO_EMAIL: ${VENDEDOR_DEMO_EMAIL:-taller@catalogo.com}
+      VENDEDOR_DEMO_PASSWORD: ${VENDEDOR_DEMO_PASSWORD:-Taller123*}
       SEMILLA_CATALOGO: ${SEMILLA_CATALOGO:-true}
+      # Memoria de la JVM con límite fijo: sin límite de contenedor, MaxRAMPercentage tomaría
+      # el 75 % de la RAM de toda la instancia.
+      JAVA_OPTS: ${JAVA_OPTS:--Xms128m -Xmx384m -XX:+UseSerialGC}
       # Los enlaces de los correos apuntan al front de este ambiente.
       # En EC2 se define PUBLIC_URL (http://<ip-elastica> o, con dominio, https://<dominio>).
       FRONTEND_URL: ${PUBLIC_URL:-http://localhost:${FRONT_PORT:-8088}}

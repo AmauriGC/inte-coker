@@ -25,8 +25,9 @@ USER gc
 
 COPY --from=compilacion /fuente/app.jar app.jar
 
+# Heap con límite fijo (el compose lo puede cambiar con JAVA_OPTS en el .env).
 ENV UPLOADS_DIR=/app/uploads \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75"
+    JAVA_OPTS="-Xms128m -Xmx384m -XX:+UseSerialGC"
 VOLUME /app/uploads
 EXPOSE 8080
 
