@@ -1,7 +1,8 @@
-import { BadgeCheck, Search, Users } from 'lucide-react';
+import { BadgeCheck, Lock, Search, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useSesion } from '../../auth/context/SesionContext';
+import { datosRol } from '../../auth/roles';
 import { error as alertaError } from '../../common/alertas/alertas';
 import Boton from '../../common/components/Boton';
 import EstadoVacio from '../../common/components/EstadoVacio';
@@ -11,8 +12,12 @@ import { useConsulta } from '../../common/hooks/useConsulta';
 import { useRetraso } from '../../common/hooks/useRetraso';
 import EncabezadoPanel from '../../layout/EncabezadoPanel';
 import { useNotificaciones } from '../../notificaciones/context/NotificacionesContext';
-import { adminApi, NOMBRE_ROL } from '../api/adminApi';
+import { adminApi } from '../api/adminApi';
 
+/**
+ * Roles que el administrador asigna, de menor a mayor alcance. Transportista no: lo registra
+ * cada vendedor desde su panel; aquí solo se muestra como etiqueta.
+ */
 const ROLES = ['CLIENTE', 'VENDEDOR', 'ADMIN'];
 
 /** Chips para activar o quitar roles (multirol). Al menos un rol debe quedar. */
@@ -32,10 +37,20 @@ function ChipsRoles({ usuario, alCambiar, ocupado }) {
               activo ? 'border-tinta bg-tinta text-crema' : 'border-borde bg-white text-gris hover:text-tinta'
             }`}
           >
-            {NOMBRE_ROL[rol]}
+            {datosRol(rol).nombre}
           </button>
         );
       })}
+      {usuario.roles.includes('TRANSPORTISTA') && (
+        <span
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-tinta bg-tinta px-3 text-[12.5px] font-semibold text-crema"
+          title="Lo registró su vendedor; solo él lo da de baja"
+        >
+          <Lock className="size-3.5" aria-hidden />
+          {datosRol('TRANSPORTISTA').nombre}
+          <span className="sr-only"> (asignado por su vendedor)</span>
+        </span>
+      )}
     </div>
   );
 }

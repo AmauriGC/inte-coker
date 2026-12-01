@@ -24,10 +24,17 @@ credentials:
     domainCredentials:
       - credentials:
           # El .env de la raíz, montado de solo lectura: lo usa el despliegue (docker compose).
+          # El Jenkinsfile pide una credencial por ambiente; en local ambas usan el mismo archivo.
           - file:
               scope: GLOBAL
-              id: "gc-env"
-              description: ".env de GC-Confort para desplegar"
+              id: "gc-env-test"
+              description: ".env de GC-Confort para desplegar test"
+              fileName: ".env"
+              secretBytes: "${readFileBase64:/run/secrets/gc.env}"
+          - file:
+              scope: GLOBAL
+              id: "gc-env-main"
+              description: ".env de GC-Confort para desplegar main"
               fileName: ".env"
               secretBytes: "${readFileBase64:/run/secrets/gc.env}"
 

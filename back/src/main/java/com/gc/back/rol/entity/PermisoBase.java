@@ -13,7 +13,17 @@ public enum PermisoBase {
     CATEGORIA_GESTIONAR("Crear, editar y eliminar categorías"),
     USUARIO_GESTIONAR("Ver usuarios, asignar roles y activar o desactivar cuentas"),
     ROL_GESTIONAR("Ver roles y cambiar sus permisos"),
-    FAVORITO_GESTIONAR("Guardar y quitar muebles favoritos");
+    FAVORITO_GESTIONAR("Guardar y quitar muebles favoritos"),
+    PEDIDO_CREAR("Preguntar por muebles, pedirlos y seguir mis compras"),
+    PEDIDO_ATENDER("Ver y atender los pedidos de mis muebles"),
+    PEDIDO_SUPERVISAR("Ver todos los pedidos y cancelarlos por moderación"),
+    RESENA_CREAR("Calificar y reseñar los muebles que recibí"),
+    RESENA_MODERAR("Ver todas las reseñas y ocultarlas"),
+    PERFIL_VENDEDOR_EDITAR("Editar mi perfil público de vendedor y mi galería de trabajos"),
+    ENTREGA_REALIZAR("Ver las entregas que me asignan y confirmar la entrega y el cobro"),
+    METRICA_VER("Ver las métricas de mis muebles: ventas, zonas, vistas y conversión"),
+    METRICA_GLOBAL("Ver las métricas de toda la tienda"),
+    TRANSPORTISTA_GESTIONAR("Registrar a mis transportistas, reenviarles la invitación y darlos de baja");
 
     private final String descripcion;
 

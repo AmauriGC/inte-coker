@@ -50,6 +50,19 @@ el JWT y se validan con `@PreAuthorize`.
 - [x] Fase 8 — Docker: Dockerfile del back y del front, docker-compose con MySQL
 - [x] Fase 9 — Jenkins: pipeline y despliegue automático de `test` y `main`
 - [x] Fase 10 — Favoritos en el back: guardados en la cuenta y sincronizados al entrar
+- [x] Fase 11 — Pedidos: comprar, preguntar, existencias y conversación cliente-vendedor
+- [x] Fase 12 — Detalle con el 3D protagonista, bottom bar en el detalle y Sillón Alba
+- [x] Fase 13 — Me gusta, reseñas y mejores calificados
+- [x] Fase 14 — Perfil del vendedor y sus trabajos
+- [x] Fase 15 — Colores en existencia y cambio de color en vivo
+- [x] Fase 16 — Apartados con anticipo
+- [x] Fase 17 — Transportista y método de pago
+- [x] Fase 18 — Métricas: ventas, zonas, muebles y conversión
+- [x] Fase 19 — Más para el cliente
+- [x] Fase 20 — Avisos en la cuenta, solicitud de vendedor y transportistas del vendedor
+- [x] Fase 21 — Cada rol con sus vistas: administrador supervisor y navegación por rol
+- [x] Fase 22 — PWA más sólida: errores por ruta, instalar en iPhone, red lenta, capturas e insignia
+- [ ] Fase 23 — Despliegue en EC2 con Jenkins (tres contenedores)
 
 ## Fases documentadas
 
@@ -66,12 +79,26 @@ el JWT y se validan con `@PreAuthorize`.
 | 8 | `md/hechos/FASE_08_docker.md` | hecho |
 | 9 | `md/hechos/FASE_09_jenkins.md` | hecho |
 | 10 | `md/hechos/FASE_10_favoritos.md` | hecho |
+| 11 | `md/hechos/FASE_11_pedidos.md` | hecho |
+| 12 | `md/hechos/FASE_12_detalle_3d.md` | hecho |
+| 13 | `md/hechos/FASE_13_resenas.md` | hecho |
+| 14 | `md/hechos/FASE_14_vendedores.md` | hecho |
+| 15 | `md/hechos/FASE_15_colores.md` | hecho |
+| 16 | `md/hechos/FASE_16_apartados.md` | hecho |
+| 17 | `md/hechos/FASE_17_transportista.md` | hecho |
+| 18 | `md/hechos/FASE_18_metricas.md` | hecho |
+| 19 | `md/hechos/FASE_19_cliente.md` | hecho |
+| 20 | `md/hechos/FASE_20_cuentas.md` | hecho |
+| 21 | `md/hechos/FASE_21_vistas_por_rol.md` | hecho |
+| 22 | `md/hechos/FASE_22_pwa.md` | hecho |
+| 23 | `md/en_progreso/FASE_23_despliegue_ec2.md` | en progreso |
 
 ## Pendientes después de las fases
 
 | Tema | Nota |
 |---|---|
 | AR en el teléfono | "Verlo en mi sala": WebXR y Scene Viewer piden HTTPS; probar con un túnel (por ejemplo Tailscale) |
+| Notificaciones push | Avisos del sistema con la app cerrada (Web Push con VAPID); propuesta en `md/analisis/ANALISIS_push.md`; pide HTTPS |
 | Webhook de GitHub | Jenkins escanea cada 2 minutos; con un túnel público se puede usar webhook |
 
 El maestro pasa a `hechos/` cuando se cierren estos pendientes o se descarten.
@@ -80,6 +107,9 @@ El maestro pasa a `hechos/` cuando se cierren estos pendientes o se descarten.
 
 Pantallas (móvil y paneles web) en el lienzo de diseño:
 https://claude.ai/artifact/2ouk8qCM5BmS6n2W5EiKiL
+
+Detalle del mueble con el 3D protagonista (fase 12):
+https://claude.ai/artifact/Xi7bMwkUwABNnfyUmze5Dh
 
 | Decisión | Valor |
 |---|---|
