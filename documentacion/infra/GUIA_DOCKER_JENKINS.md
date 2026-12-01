@@ -36,7 +36,7 @@ parar ──► eliminar imágenes ──► construir sin caché ──► leva
 | `docker-compose.yml` | Los tres servicios juntos | `depends_on` con `condition: service_healthy`; volúmenes con nombre; variables del `.env` |
 | `jenkins/Dockerfile` | Imagen de Jenkins | Jenkins LTS + Node + cliente de Docker + plugins |
 | `jenkins/plugins.txt` | Plugins | JCasC, Job DSL, Pipeline, Git, credenciales, JUnit |
-| `jenkins/jenkins.yaml` | Configuración como código (JCasC) | Usuario admin, credencial `gc-env` (el `.env`) y el job multibranch |
+| `jenkins/jenkins.yaml` | Configuración como código (JCasC) | Usuario admin, credenciales `gc-env-test` y `gc-env-main` (las dos con el `.env` de la raíz) y el job multibranch |
 | `jenkins/docker-compose.yml` | Levanta Jenkins local | Monta el socket de Docker y el `.env` |
 | `Jenkinsfile` | El pipeline | Pruebas back y lint/build front en contenedores (el agente solo necesita Docker); despliegue con las etapas de la práctica `gcca-pmng`: parar, eliminar imágenes, construir sin caché, levantar y prueba de humo |
 
@@ -82,7 +82,7 @@ desde otra máquina (o desde fuera de la EC2) todo entra por el front.
 |---|---|---|
 | `develop` (PR fusionado) | Pruebas del back y lint/build del front | Solo verifica; no despliega |
 | `test` (PR `develop → test`) | Lo mismo y despliega `gc-test` | `http://localhost:8180` |
-| `main` (PR `test → main`) | Lo mismo y despliega `gc-main` | `http://localhost` (puerto 80; en EC2, la IP elástica) |
+| `main` (PR `test → main`) | Solo despliega `gc-main` (las pruebas ya pasaron en `test`) | `http://localhost:8081` (en EC2, `http://<ip-elastica>:8081`) |
 
 Condiciones: Jenkins tiene que estar encendido. Si estaba apagado, al encenderlo escanea,
 ve los commits nuevos y construye. Si una etapa falla, no se despliega nada y el ambiente
@@ -122,7 +122,7 @@ propia base y sus propios archivos, y no choca con el compose local (8088).
 | Subir las imágenes a Docker Hub | `docker login`, `docker tag gc-confort/back:local <usuario>/gc-back:1.0`, `docker push <usuario>/gc-back:1.0` |
 | Agregar una etapa al pipeline | Nuevo `stage('Nombre') { steps { sh '...' } }` en el `Jenkinsfile`; se sube por PR y Jenkins la toma solo |
 | Correr etapas en paralelo | Envolver las dos etapas en `stage('Verificar') { parallel { stage('Back') {...} stage('Front') {...} } }` |
-| Pedir aprobación antes de main | En "Desplegar": `input message: '¿Desplegar a producción?'` cuando `BRANCH_NAME == 'main'` |
+| Pedir aprobación antes de main | En "Desplegar": `input message: '¿Desplegar a producción?'` cuando `env.RAMA == 'main'` |
 | Construir también las ramas `feat/*` | `jenkins/jenkins.yaml`: `includes('develop test main feat/*')` y reiniciar Jenkins |
 | Cambiar la frecuencia de revisión | `jenkins/jenkins.yaml`: `periodicFolderTrigger { interval('5m') }` |
 | Webhook en vez de escaneo | Exponer Jenkins con un túnel (Tailscale Funnel, ngrok), webhook en GitHub a `<url>/github-webhook/` y plugin `github` |
@@ -162,10 +162,10 @@ contenedores: `mysql`, `back` y `front`. El estado está en `md/en_progreso/FASE
 
 | Punto | Valor | Por qué |
 |---|---|---|
-| Tipo | t3.medium (4 GB) o mayor | Jenkins, MySQL de pruebas, Maven y el despliegue (MySQL + JVM) no caben en 1 GB. Con t3.small (2 GB) agregar 2 GB de swap |
+| Tipo | 4 GB o más (8 GB si se comparte con otros proyectos), más 2 GB de swap | Jenkins (~600 MB), la construcción de imágenes y cada proyecto desplegado (~670 MB GC-Confort) no caben en 1 GB |
 | Disco | 25 GB o más | Imágenes de JDK, Node, MySQL y nginx, más volúmenes; 8 GB se llena |
 | IP | Elástica | Para que no cambie al reiniciar y para el dominio de después |
-| Security group | 22 (tu IP), 80, 443 y 8080 (Jenkins, idealmente solo tu IP) | El back (8281) y MySQL no se abren: el back solo escucha en `127.0.0.1` y MySQL no se publica |
+| Security group | 22 (tu IP), 8080 (Jenkins y webhook de GitHub) y 8081 (front de GC-Confort) | El back (8082) y MySQL (3306) no se abren: el back solo escucha en `127.0.0.1` y MySQL no se publica |
 
 ### Preparar la instancia (Ubuntu)
 
@@ -194,23 +194,43 @@ Si la clave de Jenkins cambia, tomar la vigente de `https://pkg.jenkins.io/debia
 1. Entrar a `http://<ip-elastica>:8080` (contraseña inicial en
    `/var/lib/jenkins/secrets/initialAdminPassword`) e instalar los plugins sugeridos
    (traen Pipeline, Git, Credentials Binding, JUnit y Timestamper, que usa el pipeline).
-2. Credencial: Manage Jenkins → Credentials → Global → Add → **Secret file**, ID `gc-env`,
-   con el `.env` de producción (copia de `.env.example` con valores reales). En EC2:
-   - `PUBLIC_URL=http://<ip-elastica>` (con dominio: `https://<dominio>`).
-   - `DB_PASSWORD`, `JWT_SECRET` y `ADMIN_PASSWORD` nuevos, no los de la laptop.
-   - `FRONT_PORT` y `BACK_PORT` no importan: el pipeline usa 80 y 8281 para `main`.
-3. Job: New Item → **Pipeline** → "Pipeline script from SCM" → Git
+2. Credencial: Manage Jenkins → Credentials → Global → Add → **Secret file**, ID `gc-env-main`,
+   con el `.env` de producción. Solo necesita `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `VENDEDOR_DEMO_EMAIL`, `VENDEDOR_DEMO_PASSWORD`, las
+   `MAIL_*`, `SEMILLA_CATALOGO` y `PUBLIC_URL=http://<ip-elastica>:8081`. Los secretos son
+   nuevos, no los de la laptop, y sin `$` (compose lo interpreta). `FRONT_PORT`, `BACK_PORT`
+   y `TAG` los pone el pipeline. Opcionales: `JAVA_OPTS`, `MYSQL_BUFFER_POOL`.
+3. Job: New Item → **Pipeline** (`gc-confort-main`) → "Pipeline script from SCM" → Git
    `https://github.com/AmauriGC/inte-coker.git`, rama `*/main`, Script Path `Jenkinsfile`.
-   Sin rama en el job, el pipeline se toma como `main` y despliega. Para que corra solo:
-   "Poll SCM" con `H/2 * * * *`, o webhook de GitHub a `http://<ip-elastica>:8080/github-webhook/`.
-4. "Build Now". Etapas esperadas: pruebas back, lint y build front, parar servicios,
-   eliminar imágenes, construir imágenes, levantar servicios y prueba de humo.
+   El pipeline saca la rama de `GIT_BRANCH` (`origin/main`); si no es `develop`, `test` o
+   `main`, falla. En "Build Triggers" marcar "GitHub hook trigger for GITScm polling".
+4. Webhook en GitHub: Settings → Webhooks → Add → `http://<ip-elastica>:8080/github-webhook/`
+   (la `/` final es obligatoria), `application/json`, solo el evento push.
+5. "Build Now" una vez a mano (antes de eso el webhook no dispara el job). Etapas
+   esperadas: preparar, parar servicios, eliminar imágenes, construir imágenes, levantar
+   servicios y prueba de humo. Las pruebas del back y el front se saltan en `main`.
+
+En EC2 solo se despliega `main`: la instancia se comparte con otros proyectos (puertos 8083
+a 8086). El ambiente `test` queda para el Jenkins local; si algún día se agrega en EC2, es
+otro job con `*/test` y la credencial `gc-env-test` (puertos 8180 y 8181).
+
+### Memoria
+
+| Contenedor | Uso medido | Ajuste |
+|---|---|---|
+| back | ~385 MB | `JAVA_OPTS` (por defecto `-Xms128m -Xmx384m -XX:+UseSerialGC`) |
+| mysql | ~265 MB | `MYSQL_BUFFER_POOL` (128M) y `MYSQL_PERFORMANCE_SCHEMA` (OFF) |
+| front | ~25 MB | — |
+
+Con varios proyectos en la instancia conviene un swap de 2 GB (`/swapfile` en `/etc/fstab`)
+y desplegar de uno en uno: la construcción de imágenes (Maven y Node) sube el consumo.
 
 ### Comandos en la instancia
 
 | Para | Comando |
 |---|---|
 | Ver los tres contenedores y su salud | `docker compose -p gc-main ps` |
+| Puertos ocupados | `sudo ss -tlnp` |
 | Logs del back | `docker compose -p gc-main logs -f back` |
 | Memoria y CPU | `docker stats` y `free -h` |
 | Espacio en disco | `df -h` y `docker system df` |
