@@ -8,10 +8,12 @@ import com.gc.back.auth.dto.RestablecerPasswordRequest;
 import com.gc.back.auth.dto.TokenRequest;
 import com.gc.back.auth.service.AuthService;
 import com.gc.back.common.response.ApiResponse;
+import com.gc.back.common.util.IpCliente;
 import com.gc.back.security.UsuarioPrincipal;
 import com.gc.back.usuario.dto.UsuarioResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -53,10 +55,12 @@ public class AuthController {
                 "Si la cuenta existe y falta verificarla, te enviamos un correo"));
     }
 
-    @Operation(summary = "Entra con correo y contraseña; devuelve access y refresh token")
+    @Operation(summary = "Entra con correo y contraseña; devuelve access y refresh token. "
+            + "Tras varios fallos seguidos responde 429 durante un rato")
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok("Bienvenido", authService.login(request)));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request,
+                                                           HttpServletRequest http) {
+        return ResponseEntity.ok(ApiResponse.ok("Bienvenido", authService.login(request, IpCliente.de(http))));
     }
 
     @Operation(summary = "Cambia un refresh token vigente por un par nuevo")
