@@ -9,7 +9,7 @@ import com.gc.back.auth.dto.TokenRequest;
 import com.gc.back.auth.entity.TipoTokenCorreo;
 import com.gc.back.auth.exception.CredencialesInvalidasException;
 import com.gc.back.auth.exception.CuentaNoDisponibleException;
-import com.gc.back.correo.service.CorreoService;
+import com.gc.back.correo.dto.CorreoCuenta;
 import com.gc.back.notificacion.service.NotificacionService;
 import com.gc.back.rol.entity.RolBase;
 import com.gc.back.security.JwtService;
@@ -19,6 +19,7 @@ import com.gc.back.usuario.entity.Usuario;
 import com.gc.back.usuario.service.UsuarioService;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import java.util.Set;
  * Registro, verificación por correo, login con JWT, refresh y recuperación de contraseña.
  * Los mensajes de "olvidé" y "reenviar" son iguales exista o no el correo, para no
  * revelar qué cuentas están registradas.
+ * Los correos salen como {@link CorreoCuenta} después del commit y en segundo plano.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,7 +38,7 @@ public class AuthService {
 
     private final UsuarioService usuarioService;
     private final TokenCorreoService tokenCorreoService;
-    private final CorreoService correoService;
+    private final ApplicationEventPublisher eventos;
     private final NotificacionService notificacionService;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -93,7 +95,7 @@ public class AuthService {
                 .filter(Usuario::isActivo)
                 .ifPresent(usuario -> {
                     String token = tokenCorreoService.generar(usuario, TipoTokenCorreo.RECUPERACION);
-                    correoService.enviarRecuperacion(usuario.getEmail(), usuario.getNombre(), token);
+                    eventos.publishEvent(CorreoCuenta.recuperacion(usuario.getEmail(), usuario.getNombre(), token));
                 });
     }
 
@@ -122,7 +124,7 @@ public class AuthService {
 
     private void enviarVerificacion(Usuario usuario) {
         String token = tokenCorreoService.generar(usuario, TipoTokenCorreo.VERIFICACION);
-        correoService.enviarVerificacion(usuario.getEmail(), usuario.getNombre(), token);
+        eventos.publishEvent(CorreoCuenta.verificacion(usuario.getEmail(), usuario.getNombre(), token));
     }
 
     private void validarQuePuedeEntrar(Usuario usuario) {

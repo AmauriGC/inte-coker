@@ -4,7 +4,7 @@ import com.gc.back.auth.entity.TipoTokenCorreo;
 import com.gc.back.auth.service.TokenCorreoService;
 import com.gc.back.common.exception.RecursoNoEncontradoException;
 import com.gc.back.common.exception.ReglaNegocioException;
-import com.gc.back.correo.service.CorreoService;
+import com.gc.back.correo.dto.CorreoCuenta;
 import com.gc.back.pedido.entity.EstadoPedido;
 import com.gc.back.pedido.repository.PedidoRepository;
 import com.gc.back.rol.entity.RolBase;
@@ -15,6 +15,7 @@ import com.gc.back.usuario.entity.Usuario;
 import com.gc.back.usuario.repository.UsuarioRepository;
 import com.gc.back.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +40,7 @@ public class TransportistaService {
     private final UsuarioRepository usuarioRepository;
     private final PedidoRepository pedidoRepository;
     private final TokenCorreoService tokenCorreoService;
-    private final CorreoService correoService;
+    private final ApplicationEventPublisher eventos;
 
     @Transactional(readOnly = true)
     public List<TransportistaResponse> listar(UsuarioPrincipal actual) {
@@ -85,7 +86,7 @@ public class TransportistaService {
 
     private void invitar(Usuario t, Usuario vendedor) {
         String token = tokenCorreoService.generar(t, TipoTokenCorreo.INVITACION);
-        correoService.enviarInvitacion(t.getEmail(), t.getNombre(), vendedor.getNombre(), token);
+        eventos.publishEvent(CorreoCuenta.invitacion(t.getEmail(), t.getNombre(), vendedor.getNombre(), token));
     }
 
     private Usuario propio(Long id, UsuarioPrincipal actual) {
