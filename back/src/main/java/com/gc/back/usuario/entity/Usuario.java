@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -63,6 +64,14 @@ public class Usuario extends EntidadBase {
 
     @Column(length = 20)
     private String telefono;
+
+    /**
+     * Sube al cerrar sesión en todos los dispositivos o al cambiar la contraseña. Los JWT llevan
+     * la versión con que se emitieron; si ya no coincide, dejan de servir.
+     */
+    @ColumnDefault("0")
+    @Column(name = "sesion_version", nullable = false)
+    private int sesionVersion;
 
     /** Vendedor que registró a este transportista; solo él se lo asigna a sus envíos. */
     @ManyToOne(fetch = FetchType.LAZY)

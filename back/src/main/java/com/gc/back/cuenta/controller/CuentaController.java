@@ -1,5 +1,6 @@
 package com.gc.back.cuenta.controller;
 
+import com.gc.back.auth.dto.AuthResponse;
 import com.gc.back.common.response.ApiResponse;
 import com.gc.back.cuenta.dto.CambiarPasswordRequest;
 import com.gc.back.cuenta.dto.DireccionRequest;
@@ -74,10 +75,17 @@ public class CuentaController {
 
     @Operation(summary = "Cambia mi contraseña con la actual")
     @PutMapping("/password")
-    public ResponseEntity<ApiResponse<Void>> cambiarPassword(
+    public ResponseEntity<ApiResponse<AuthResponse>> cambiarPassword(
             @Valid @RequestBody CambiarPasswordRequest request, @AuthenticationPrincipal UsuarioPrincipal actual) {
-        cuentaService.cambiarPassword(request, actual);
-        return ResponseEntity.ok(ApiResponse.ok("Contraseña actualizada"));
+        return ResponseEntity.ok(ApiResponse.ok("Contraseña actualizada. Cerramos tu sesión en los demás dispositivos",
+                cuentaService.cambiarPassword(request, actual)));
+    }
+
+    @Operation(summary = "Cierra la sesión en todos los dispositivos, también en este")
+    @PostMapping("/cerrar-sesiones")
+    public ResponseEntity<ApiResponse<Void>> cerrarSesiones(@AuthenticationPrincipal UsuarioPrincipal actual) {
+        cuentaService.cerrarSesiones(actual);
+        return ResponseEntity.ok(ApiResponse.ok("Cerramos tu sesión en todos los dispositivos"));
     }
 
     @Operation(summary = "Mis direcciones (la predeterminada primero)")

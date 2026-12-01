@@ -333,7 +333,7 @@ un nginx de proxy (fase 24).
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| auth | P2 | M | Pendiente | `ANALISIS_seguridad.md` #2 | #107 |
+| auth | P2 | M | Hecha | 27 | #107 |
 
 **Criterios de aceptación**
 
@@ -344,8 +344,8 @@ un nginx de proxy (fase 24).
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| back | Registro del `jti` y revisión en `/refresh` | — | #249 |
-| front | Opción en Perfil y seguridad | — | #250 |
+| back | Registro del `jti` y revisión en `/refresh` | #273 | #249 |
+| front | Opción en Perfil y seguridad | #273 | #250 |
 
 **Depende de:** HU-S02.
 

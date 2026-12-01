@@ -58,6 +58,12 @@ export default function SesionProvider({ children }) {
     return datos.usuario;
   }, []);
 
+  /** Guarda un par nuevo de tokens (por ejemplo, el que devuelve cambiar la contraseña). */
+  const renovarSesion = useCallback((datos) => {
+    tokens.guardar(datos);
+    setUsuario(datos.usuario);
+  }, []);
+
   const salir = useCallback(() => {
     tokens.limpiar();
     limpiarCacheApi();
@@ -79,6 +85,7 @@ export default function SesionProvider({ children }) {
       usuario,
       autenticado: Boolean(usuario),
       entrar,
+      renovarSesion,
       salir,
       refrescarUsuario,
       roles,
@@ -90,7 +97,7 @@ export default function SesionProvider({ children }) {
       rolCon: (...lista) => roles.find((r) => (porRol[r] ?? []).some((p) => lista.includes(p))) ?? null,
       tieneRol: (rol) => roles.includes(rol),
     };
-  }, [usuario, eleccion, entrar, salir, refrescarUsuario, cambiarRol]);
+  }, [usuario, eleccion, entrar, renovarSesion, salir, refrescarUsuario, cambiarRol]);
 
   return <SesionContext value={valor}>{children}</SesionContext>;
 }

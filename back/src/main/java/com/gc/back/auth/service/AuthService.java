@@ -13,6 +13,7 @@ import com.gc.back.correo.dto.CorreoCuenta;
 import com.gc.back.notificacion.service.NotificacionService;
 import com.gc.back.rol.entity.RolBase;
 import com.gc.back.security.JwtService;
+import com.gc.back.security.TokenLeido;
 import com.gc.back.security.UsuarioPrincipal;
 import com.gc.back.usuario.dto.UsuarioResponse;
 import com.gc.back.usuario.entity.Usuario;
@@ -85,14 +86,17 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse refrescar(TokenRequest request) {
-        String email;
+        TokenLeido leido;
         try {
-            email = jwtService.validarRefreshToken(request.token());
+            leido = jwtService.validarRefreshToken(request.token());
         } catch (JwtException | IllegalArgumentException ex) {
             throw new CredencialesInvalidasException("Tu sesión expiró, vuelve a entrar");
         }
-        Usuario usuario = usuarioService.buscarPorEmail(email)
+        Usuario usuario = usuarioService.buscarPorEmail(leido.email())
                 .orElseThrow(() -> new CredencialesInvalidasException("Tu sesión expiró, vuelve a entrar"));
+        if (usuario.getSesionVersion() != leido.versionSesion()) {
+            throw new CredencialesInvalidasException("Tu sesión se cerró, vuelve a entrar");
+        }
         validarQuePuedeEntrar(usuario);
         return emitirTokens(usuario);
     }
@@ -144,7 +148,8 @@ public class AuthService {
         }
     }
 
-    private AuthResponse emitirTokens(Usuario usuario) {
+    /** Par nuevo de tokens con la versión de sesión actual (por ejemplo, tras cambiar la contraseña). */
+    public AuthResponse emitirTokens(Usuario usuario) {
         UsuarioPrincipal principal = UsuarioPrincipal.desde(usuario);
         return new AuthResponse(
                 jwtService.generarAccessToken(principal),
