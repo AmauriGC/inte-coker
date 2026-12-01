@@ -65,13 +65,14 @@ function Formulario({ alListo }) {
     setIntento(true);
     if (enviando || noCoincide) return;
     const r = await enviar(datos);
-    if (r.ok) alListo();
+    if (r.ok) alListo(r.datos);
   }
 
   return (
     <form id="form-password" onSubmit={alEnviar} noValidate aria-busy={enviando} className="grid gap-4">
       <p className="text-[14px] leading-relaxed text-texto">
-        Por seguridad te pedimos la actual. Al cambiarla te mandamos un correo para avisarte.
+        Por seguridad te pedimos la actual. Al cambiarla te mandamos un correo y cerramos tu sesión en los
+        demás dispositivos.
       </p>
       {error && !Object.keys(errores).length && (
         <p role="alert" className="rounded-2xl bg-[#F6DAD7] px-4 py-3 text-[13.5px] text-[#8C1D17]">{error.message}</p>

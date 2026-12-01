@@ -1,9 +1,10 @@
-import { BadgeCheck, Camera, ChevronRight, ImagePlus, KeyRound, Lock, Mail, Store, Trash2 } from 'lucide-react';
+import { BadgeCheck, Camera, ChevronRight, ImagePlus, KeyRound, Lock, LogOut, Mail, Store, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useSesion } from '../../auth/context/SesionContext';
 import { datosRol } from '../../auth/roles';
+import { confirmar, error as alertaError } from '../../common/alertas/alertas';
 import Boton from '../../common/components/Boton';
 import Campo from '../../common/components/Campo';
 import Pagina from '../../common/components/Pagina';
@@ -53,8 +54,31 @@ function BotonPortada({ icono: Icono, children, ...resto }) {
 
 /** Perfil de la cuenta: portada, foto (tocar o soltar una imagen), nombre, correo y contraseña. */
 export default function EditarPerfilPage() {
-  const { usuario, roles, cuentaTienePermiso, refrescarUsuario } = useSesion();
+  const { usuario, roles, cuentaTienePermiso, refrescarUsuario, renovarSesion, salir } = useSesion();
   const { notificar } = useNotificaciones();
+  const navegar = useNavigate();
+  const [cerrando, setCerrando] = useState(false);
+
+  async function cerrarSesiones() {
+    const ok = await confirmar({
+      titulo: '¿Cerrar sesión en todos los dispositivos?',
+      texto: 'Úsalo si perdiste un teléfono o entraste en una computadora ajena. Tendrás que volver a entrar, también aquí.',
+      boton: 'Cerrar en todos',
+      peligro: true,
+    });
+    if (!ok) return;
+    setCerrando(true);
+    try {
+      await cuentaApi.cerrarSesiones();
+      salir();
+      notificar({ tipo: 'exito', titulo: 'Sesiones cerradas', texto: 'Cerramos tu sesión en todos los dispositivos.', guardar: false });
+      navegar('/entrar', { replace: true });
+    } catch (e) {
+      alertaError({ texto: e.message });
+    } finally {
+      setCerrando(false);
+    }
+  }
   const [nombre, setNombre] = useState(usuario?.nombre ?? '');
   // { cual: 'foto' | 'portada', valor: 0-100 | 'quitar' }
   const [subiendo, setSubiendo] = useState(null);
@@ -288,6 +312,22 @@ export default function EditarPerfilPage() {
           </span>
           <ChevronRight className="size-[18px] text-gris-2" aria-hidden />
         </button>
+        <button
+          type="button"
+          onClick={cerrarSesiones}
+          disabled={cerrando}
+          aria-busy={cerrando}
+          className="flex w-full items-center gap-3.5 rounded-[22px] px-3 py-3 text-left transition-colors hover:bg-crema disabled:opacity-60"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-crema text-tinta">
+            <LogOut className="size-[19px]" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">Cerrar sesión en todos los dispositivos</span>
+            <span className="block text-[12.5px] text-gris">Si perdiste un teléfono o entraste en otra computadora</span>
+          </span>
+          <ChevronRight className="size-[18px] text-gris-2" aria-hidden />
+        </button>
         {cuentaTienePermiso('PERFIL_VENDEDOR_EDITAR') && (
           <Link to="/panel/perfil" className="flex items-center gap-3.5 rounded-[22px] px-3 py-3 transition-colors hover:bg-crema">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-crema text-tinta">
@@ -305,9 +345,10 @@ export default function EditarPerfilPage() {
       <HojaPassword
         abierta={password}
         alCerrar={() => setPassword(false)}
-        alListo={() => {
+        alListo={(sesion) => {
           setPassword(false);
-          notificar({ tipo: 'exito', titulo: 'Contraseña actualizada', texto: 'Te mandamos un correo para avisarte del cambio.', guardar: false });
+          if (sesion?.accessToken) renovarSesion(sesion);
+          notificar({ tipo: 'exito', titulo: 'Contraseña actualizada', texto: 'Cerramos tu sesión en los demás dispositivos y te mandamos un correo.', guardar: false });
         }}
       />
     </Pagina>
