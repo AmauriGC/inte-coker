@@ -49,6 +49,8 @@ Módulos: `auth`, `catalogo`, `favoritos`, `pedidos`, `notificaciones`, `vendedo
 
 - El service worker vive en `front/pwa/sw.js` (plantilla) y lo publica `pwa/pluginSw.js` al compilar.
   Solo se registra en producción; para probarlo: `npm run build` y `npm run preview`.
+- Avisos push (fase 29): `notificaciones/push.js` (permiso, suscripción, sincronizar y olvidar al salir)
+  y los eventos `push`, `notificationclick` y `pushsubscriptionchange` del service worker.
 - Una ruta nueva de la API que deba verse sin conexión se agrega a `RUTAS_API_PUBLICAS` del service worker.
   Nunca rutas con datos privados.
 - Imágenes del back con `crossOrigin="anonymous"` para que la caché guarde respuestas CORS y no opacas.
