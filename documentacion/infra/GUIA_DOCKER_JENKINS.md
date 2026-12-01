@@ -156,7 +156,10 @@ propia base y sus propios archivos, y no choca con el compose local (8088).
 
 Mismo esquema que la práctica `gcca-pmng`: Jenkins instalado con apt en la instancia, el
 `.env` como credencial de archivo y el `Jenkinsfile` del repositorio. Quedan tres
-contenedores: `mysql`, `back` y `front`. El estado está en `md/en_progreso/FASE_23_despliegue_ec2.md`.
+contenedores: `mysql`, `back` y `front`. El estado está en `md/hechos/FASE_23_despliegue_ec2.md`.
+
+Despliegue actual: instancia `Apps` (`c7i-flex.large`), IP elástica `34.202.187.146`, job `GC`
+y front en `http://34.202.187.146:8081`.
 
 ### Instancia
 
@@ -200,12 +203,15 @@ Si la clave de Jenkins cambia, tomar la vigente de `https://pkg.jenkins.io/debia
    `MAIL_*`, `SEMILLA_CATALOGO` y `PUBLIC_URL=http://<ip-elastica>:8081`. Los secretos son
    nuevos, no los de la laptop, y sin `$` (compose lo interpreta). `FRONT_PORT`, `BACK_PORT`
    y `TAG` los pone el pipeline. Opcionales: `JAVA_OPTS`, `MYSQL_BUFFER_POOL`.
-3. Job: New Item → **Pipeline** (`gc-confort-main`) → "Pipeline script from SCM" → Git
+3. Job: New Item → **Pipeline** (en la instancia se llama `GC`) → "Pipeline script from SCM" → Git
    `https://github.com/AmauriGC/inte-coker.git`, rama `*/main`, Script Path `Jenkinsfile`.
    El pipeline saca la rama de `GIT_BRANCH` (`origin/main`); si no es `develop`, `test` o
    `main`, falla. En "Build Triggers" marcar "GitHub hook trigger for GITScm polling".
 4. Webhook en GitHub: Settings → Webhooks → Add → `http://<ip-elastica>:8080/github-webhook/`
-   (la `/` final es obligatoria), `application/json`, solo el evento push.
+   (la `/` final es obligatoria), `application/json`, solo el evento push. Va directo a la
+   EC2, sin túnel: el 8080 está abierto en el security group. Con `gh`:
+   `gh api repos/AmauriGC/inte-coker/hooks -X POST -f name=web -f 'events[]=push' -f config[url]=http://<ip-elastica>:8080/github-webhook/ -f config[content_type]=json`.
+   En Recent Deliveries el ping debe responder 200.
 5. "Build Now" una vez a mano (antes de eso el webhook no dispara el job). Etapas
    esperadas: preparar, parar servicios, eliminar imágenes, construir imágenes, levantar
    servicios y prueba de humo. Las pruebas del back y el front se saltan en `main`.
@@ -239,5 +245,5 @@ y desplegar de uno en uno: la construcción de imágenes (Maven y Node) sube el 
 ### Pendiente
 
 Dominio y HTTPS: sin HTTPS el navegador no registra el service worker ni deja usar la cámara
-y el GPS fuera de `localhost`. Se define con el profesor; propuesta en
-`md/analisis/ANALISIS_https.md`.
+y el GPS fuera de `localhost`. Dominio elegido: `gc-conford.duckdns.org` (DuckDNS, apunta a
+la IP elástica). Propuesta en `md/analisis/ANALISIS_https.md`.

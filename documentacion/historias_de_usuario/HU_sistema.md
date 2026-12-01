@@ -229,21 +229,21 @@ infraestructura y seguridad. Formato en `PLANTILLA_HISTORIA.md`.
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| infra | P2 | S | Pendiente | 09 | #104 |
+| infra | P2 | S | Hecha | 09, 23 | #104 |
 
 **Criterios de aceptación**
 
-- **Dado** un push a `develop`, **cuando** llega a GitHub, **entonces** Jenkins empieza el
-  build en segundos; el escaneo queda como respaldo.
+- **Dado** un push a `main`, **cuando** llega a GitHub, **entonces** el Jenkins de la EC2
+  empieza el build en segundos. El Jenkins local sigue con el escaneo de 2 minutos.
 
 **Tareas**
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| infra | Webhook del repo hacia Jenkins por el túnel | — | #241 |
-| docs | Actualizar la fase 9 y la guía | — | #242 |
+| infra | Webhook del repo hacia el Jenkins de la EC2 (sin túnel) | — | #241 |
+| docs | Actualizar la fase 9 y la guía | #260 | #242 |
 
-**Depende de:** HU-S06, HU-S08.
+**Depende de:** HU-S06.
 
 ### HU-S10 · Primera versión estable
 
@@ -252,7 +252,7 @@ infraestructura y seguridad. Formato en `PLANTILLA_HISTORIA.md`.
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| infra | P0 | S | Pendiente | 09 | #105 |
+| infra | P0 | S | Hecha | 09, 23 | #105 |
 
 **Criterios de aceptación**
 
@@ -264,11 +264,39 @@ infraestructura y seguridad. Formato en `PLANTILLA_HISTORIA.md`.
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
 | infra | QA: fases 1 a 10 a `test` | #17 | #243 |
-| infra | Promover `develop` (fases 11 a 22) a `test` | — | #244 |
-| infra | Fusionar `test` a `main` | #18 | #245 |
-| infra | Etiqueta de la versión | — | #246 |
+| infra | Promover `develop` (fases 11 a 22) a `test` | #254 | #244 |
+| infra | Fusionar `test` a `main` | #18, #255 | #245 |
+| infra | Etiqueta de la versión (`v1.0.0`) | — | #246 |
 
 **Depende de:** HU-S06.
+
+### HU-S14 · Despliegue en EC2
+
+> **Como** equipo, **quiero** desplegar `main` en una instancia EC2 con Jenkins **para**
+> mostrar GC-Confort en producción desde una dirección pública.
+
+| Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
+|---|---|---|---|---|---|
+| infra | P0 | M | Hecha | 23 | #256 |
+
+**Criterios de aceptación**
+
+- **Dado** un merge a `main`, **cuando** GitHub avisa por el webhook, **entonces** Jenkins en
+  la EC2 para, reconstruye y levanta mysql, back y front, y la prueba de humo queda en verde.
+- **Dado** el despliegue, **cuando** se abre `http://34.202.187.146:8081`, **entonces** la PWA
+  carga y `/api` responde por nginx; el back (8082) y MySQL no se ven desde fuera.
+- **Dado** un job de Pipeline normal (no multibranch), **cuando** corre, **entonces** toma la
+  rama de `GIT_BRANCH` y falla si no es `develop`, `test` o `main`.
+
+**Tareas**
+
+| Capa | Tarea | PR | Tarjeta |
+|---|---|---|---|
+| infra | Pipeline, compose y memoria para la EC2 | #253 | #257 |
+| infra | Instancia, Jenkins, credencial y webhook | — | #258 |
+| docs | Fase 23 y guía de despliegue | #260 | #259 |
+
+**Depende de:** HU-S06, HU-S10.
 
 ## seguridad
 
