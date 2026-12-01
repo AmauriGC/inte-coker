@@ -47,6 +47,7 @@ public class SecurityConfig {
             "/api/muebles/*",
             "/api/muebles/*/resenas",
             "/api/muebles/*/resenas/resumen",
+            "/api/push/clave",
             "/api/categorias",
             "/api/categorias/*",
             "/api/vendedores/*",
