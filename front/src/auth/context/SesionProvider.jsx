@@ -5,6 +5,7 @@ import { useAlmacen } from '../../common/hooks/useAlmacen';
 import { asignarDueno } from '../../common/utils/listaLocal';
 import { limpiarCacheApi } from '../../pwa/estadoPwa';
 import { useNotificaciones } from '../../notificaciones/context/NotificacionesContext';
+import { olvidarPushLocal, sincronizarPush } from '../../notificaciones/push';
 import { authApi } from '../api/authApi';
 import { ordenarRoles } from '../roles';
 import { SesionContext } from './SesionContext';
@@ -38,12 +39,18 @@ export default function SesionProvider({ children }) {
     return () => control.abort();
   }, []);
 
+  // Con sesión, la suscripción push de este navegador se manda al back por si cambió.
+  useEffect(() => {
+    if (usuario?.id) sincronizarPush();
+  }, [usuario?.id]);
+
   // Vistos, comparar y datos de entrega no pasan de una cuenta a otra en el mismo dispositivo.
   useEffect(() => asignarDueno(usuario?.id ?? null), [usuario?.id]);
 
   useEffect(
     () =>
       alExpirarSesion(() => {
+        olvidarPushLocal();
         setUsuario(null);
         limpiarCacheApi();
         notificar({ tipo: 'info', titulo: 'Tu sesión expiró', texto: 'Vuelve a entrar para continuar.', guardar: false });
@@ -65,6 +72,8 @@ export default function SesionProvider({ children }) {
   }, []);
 
   const salir = useCallback(() => {
+    // Un teléfono compartido no sigue recibiendo los avisos de la cuenta anterior.
+    olvidarPushLocal();
     tokens.limpiar();
     limpiarCacheApi();
     setUsuario(null);
