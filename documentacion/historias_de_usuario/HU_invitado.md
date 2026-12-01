@@ -111,7 +111,7 @@ tiene que entrar. Formato en `PLANTILLA_HISTORIA.md`.
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
 | front | AR con `model-viewer` a escala real y explicación si no se admite | #8 | #117 |
-| front | Probar y ajustar el AR en Android e iPhone por HTTPS | — | #118 |
+| front | Probar y ajustar el AR en Android e iPhone por HTTPS | #276 | #118 |
 
 **Depende de:** HU-I02, HU-S08 (HTTPS en la red local).
 

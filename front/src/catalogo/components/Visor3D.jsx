@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { urlArchivo } from '../../app/config';
 import { estiloCategoria } from '../../common/utils/categorias';
+import { ES_ANDROID, ES_IOS } from '../utils/ar';
 
 /** Carga el web component una sola vez y solo cuando hace falta (pesa ~1 MB con three). */
 let promesaVisor = null;
@@ -52,7 +53,7 @@ function Cotas({ mueble }) {
 /**
  * Visor 3D con model-viewer: girar, zoom y AR a escala real (ar-scale="fixed").
  * color: "#RRGGBB" para teñir en vivo el material GC_Color (null = color original del modelo).
- * Expone por ref: verEnAR() → true si abrió AR, false si el dispositivo no lo admite.
+ * Expone por ref: verEnAR() → promesa con true si abrió AR o false si no se pudo.
  */
 export default function Visor3D({ mueble, mostrarMedidas = false, color = null, ref, className = '' }) {
   const visor = useRef(null);
@@ -101,7 +102,12 @@ export default function Visor3D({ mueble, mostrarMedidas = false, color = null, 
   }, [cargado, color]);
 
   useImperativeHandle(ref, () => ({
-    verEnAR() {
+    async verEnAR() {
+      // model-viewer elige el modo de AR en segundo plano al cargar. En el teléfono se espera
+      // hasta 1.5 s por si se tocó el botón antes; el toque sigue contando como gesto.
+      for (let i = 0; i < 15 && (ES_ANDROID || ES_IOS) && !visor.current?.canActivateAR; i++) {
+        await new Promise((listo) => setTimeout(listo, 100));
+      }
       const el = visor.current;
       if (el?.canActivateAR) {
         el.activateAR();
