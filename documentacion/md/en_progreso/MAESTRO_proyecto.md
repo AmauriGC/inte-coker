@@ -102,7 +102,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 25 | `md/hechos/FASE_25_correos_segundo_plano.md` | hecho |
 | 26 | `md/hechos/FASE_26_limite_intentos.md` | hecho |
 | 27 | `md/hechos/FASE_27_cerrar_sesion_todos.md` | hecho |
-| 28 | `md/pendientes/FASE_28_ar_telefono.md` | pendiente |
+| 28 | `md/en_progreso/FASE_28_ar_telefono.md` | en progreso |
 | 29 | `md/pendientes/FASE_29_push.md` | pendiente |
 
 ## Pendientes después de las fases
