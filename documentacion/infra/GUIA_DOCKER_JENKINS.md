@@ -159,7 +159,7 @@ Mismo esquema que la práctica `gcca-pmng`: Jenkins instalado con apt en la inst
 contenedores: `mysql`, `back` y `front`. El estado está en `md/hechos/FASE_23_despliegue_ec2.md`.
 
 Despliegue actual: instancia `Apps` (`c7i-flex.large`), IP elástica `34.202.187.146`, job `GC`
-y front en `http://34.202.187.146:8081`.
+y front en `https://gc-conford.duckdns.org` (también `http://34.202.187.146:8081`).
 
 ### Instancia
 
@@ -168,7 +168,7 @@ y front en `http://34.202.187.146:8081`.
 | Tipo | 4 GB o más (8 GB si se comparte con otros proyectos), más 2 GB de swap | Jenkins (~600 MB), la construcción de imágenes y cada proyecto desplegado (~670 MB GC-Confort) no caben en 1 GB |
 | Disco | 25 GB o más | Imágenes de JDK, Node, MySQL y nginx, más volúmenes; 8 GB se llena |
 | IP | Elástica | Para que no cambie al reiniciar y para el dominio de después |
-| Security group | 22 (tu IP), 8080 (Jenkins y webhook de GitHub) y 8081 (front de GC-Confort) | El back (8082) y MySQL (3306) no se abren: el back solo escucha en `127.0.0.1` y MySQL no se publica |
+| Security group | 22, 8080 (Jenkins y webhook de GitHub), 8081 (front de GC-Confort), 80 y 443 (proxy HTTPS) | El back (8082) y MySQL (3306) no se abren: el back solo escucha en `127.0.0.1` y MySQL no se publica |
 
 ### Preparar la instancia (Ubuntu)
 
@@ -242,8 +242,25 @@ y desplegar de uno en uno: la construcción de imágenes (Maven y Node) sube el 
 | Espacio en disco | `df -h` y `docker system df` |
 | Liberar espacio | `docker system prune -f` (no borra volúmenes) |
 
-### Pendiente
+### HTTPS (fase 24)
 
-Dominio y HTTPS: sin HTTPS el navegador no registra el service worker ni deja usar la cámara
-y el GPS fuera de `localhost`. Dominio elegido: `gc-conford.duckdns.org` (DuckDNS, apunta a
-la IP elástica). Propuesta en `md/analisis/ANALISIS_https.md`.
+Dominio `gc-conford.duckdns.org` (DuckDNS → IP elástica) con certificado de Let's Encrypt. Un
+nginx de proxy y un certbot viven en `~/environment` de la instancia, fuera de este
+repositorio, porque sirven a todos los proyectos de la instancia:
+
+```
+Internet :443 ──> nginx (~/environment) ──> host.docker.internal:8081 ──> front de GC-Confort
+Internet :80  ──> nginx: reto de Let's Encrypt; lo demás redirige a https://
+```
+
+| Para | Comando (en `~/environment`) |
+|---|---|
+| Ver proxy y certbot | `docker compose ps` |
+| Probar la configuración | `docker compose exec nginx nginx -t` |
+| Aplicar cambios de `default.conf` | `docker compose exec nginx nginx -s reload` |
+| Simular la renovación | `docker compose run --rm --entrypoint certbot certbot renew --dry-run` |
+| Certificado para otro subdominio | `docker compose run --rm --entrypoint certbot certbot certonly --webroot --webroot-path /var/www/certbot --email <correo> --agree-tos --no-eff-email -d <sub>.duckdns.org` |
+
+El certificado se renueva solo (certbot cada 12 h) y nginx se recarga cada 12 h para tomarlo.
+Si cambia el dominio, `PUBLIC_URL` en la credencial `gc-env-main` y un build. Detalle en
+`md/hechos/FASE_24_https_ec2.md`.

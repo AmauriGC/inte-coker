@@ -196,31 +196,34 @@ infraestructura y seguridad. Formato en `PLANTILLA_HISTORIA.md`.
 
 **Depende de:** HU-S05.
 
-### HU-S08 · HTTPS en la red local
+### HU-S08 · HTTPS con dominio
 
-> **Como** equipo, **quiero** abrir la app por HTTPS con un túnel **para** probar en el
-> teléfono el AR y las notificaciones push.
+> **Como** equipo, **quiero** abrir la app por HTTPS con un certificado válido **para** instalar
+> la PWA y probar en el teléfono el AR y las notificaciones push.
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| infra | P1 | M | Pendiente | — | #103 |
+| infra | P1 | M | Hecha | 24 | #103 |
 
 **Criterios de aceptación**
 
-- **Dado** el túnel encendido, **cuando** abro la dirección en el teléfono, **entonces** la app
-  carga por HTTPS con certificado válido.
-- **Dado** la dirección del túnel, **cuando** el front llama a la API, **entonces** CORS y
-  `FRONTEND_URL` la aceptan.
+- **Dado** el dominio `gc-conford.duckdns.org`, **cuando** lo abro en el teléfono, **entonces**
+  la app carga por HTTPS con certificado válido y `http://` redirige a `https://`.
+- **Dado** el dominio, **cuando** el front llama a la API y llegan los correos, **entonces**
+  la API responde por el mismo origen y los enlaces usan `https://gc-conford.duckdns.org`.
+
+Se pensó con un túnel hacia la laptop; quedó resuelto en la EC2 con DuckDNS, Let's Encrypt y
+un nginx de proxy (fase 24).
 
 **Tareas**
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| infra | Túnel con certificado (por ejemplo Tailscale Funnel) | — | #238 |
-| infra | `FRONTEND_URL` y CORS para la dirección del túnel | — | #239 |
-| docs | Pasos en la guía de infraestructura | — | #240 |
+| infra | Proxy nginx con certificado de Let's Encrypt (DuckDNS) | — | #238 |
+| infra | `PUBLIC_URL` (`FRONTEND_URL`) para el dominio | — | #239 |
+| docs | Pasos en la guía de infraestructura | #263 | #240 |
 
-**Depende de:** HU-S05.
+**Depende de:** HU-S05, HU-S14.
 
 ### HU-S09 · Webhook de GitHub para Jenkins
 

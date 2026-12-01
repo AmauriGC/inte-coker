@@ -1,7 +1,7 @@
 # ANÁLISIS · dominio y HTTPS en EC2
 
-- Estado: Por decidir con el profesor (anotado el 20/11/2026)
-- Relacionado: `FASE_23_despliegue_ec2.md`, `ANALISIS_push.md`, `infra/GUIA_DOCKER_JENKINS.md`
+- Estado: Resuelto el 01/12/2026 con la opción A (anotado el 20/11/2026)
+- Relacionado: `FASE_24_https_ec2.md`, `FASE_23_despliegue_ec2.md`, `ANALISIS_push.md`, `infra/GUIA_DOCKER_JENKINS.md`
 
 ## Por qué hace falta
 
@@ -33,4 +33,16 @@ En `http://<ip-elastica>` la app abre y funciona en línea, pero como página we
    `ssl_certificate_key`, y el de 80 solo redirige a `https://`.
 6. `PUBLIC_URL=https://<dominio>` en la credencial `gc-env` de Jenkins.
 
-Pendiente: definir el dominio con el profesor y entonces hacer los pasos 3 a 6.
+## Resolución (01/12/2026)
+
+Se eligió la opción A con `gc-conford.duckdns.org`, pero con un cambio respecto a la
+propuesta: el certificado no se monta en el front. Como la instancia se comparte con otros
+proyectos, se usó el esquema de la práctica de clase: un nginx de proxy y un certbot en su
+propio compose (`~/environment`), que reciben 80 y 443 y reenvían a cada proyecto. El compose
+de GC-Confort no cambió. Detalle y pruebas en `md/hechos/FASE_24_https_ec2.md`.
+
+| # | Estado |
+|---|---|
+| 1 | Resuelto: el service worker se registra por HTTPS |
+| 2 | Resuelto: la cámara y el GPS quedan permitidos en `https://gc-conford.duckdns.org` |
+| 3 | Desbloqueado: falta probar el AR (HU-I04) y hacer Web Push (HU-C12, `ANALISIS_push.md`) |
