@@ -69,7 +69,7 @@ no le quedan tareas abiertas ni historias que la bloqueen.
 | HU-C09 (#74) | Mi perfil y mi contraseña | Cliente | cuenta | P1 | M | Hecha | HU-I08 |
 | HU-C10 (#75) | Pedir ser vendedor | Cliente | cuenta | P1 | S | Hecha | HU-I08 |
 | HU-C11 (#76) | Mis avisos | Cliente | notificaciones | P1 | M | Hecha | HU-I08 |
-| HU-C12 (#77) | Notificaciones push | Cliente | notificaciones | P2 | L | Pendiente | HU-C11, HU-S08 |
+| HU-C12 (#77) | Notificaciones push | Cliente | notificaciones | P2 | L | En progreso | HU-C11, HU-S08 |
 | HU-V01 (#78) | Publicar un mueble con su modelo 3D | Vendedor | muebles | P0 | L | Hecha | HU-S02, HU-A04 |
 | HU-V02 (#79) | Existencias por color | Vendedor | muebles | P0 | M | Hecha | HU-V01 |
 | HU-V03 (#80) | Atender mis pedidos | Vendedor | pedidos | P0 | L | Hecha | HU-V01, HU-C02 |

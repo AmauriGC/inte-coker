@@ -316,7 +316,7 @@ Aplica a cualquier rol con sesión.
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| notificaciones | P2 | L | Pendiente | `ANALISIS_push.md` | #77 |
+| notificaciones | P2 | L | En progreso | 29 | #77 |
 
 **Criterios de aceptación**
 
@@ -333,10 +333,10 @@ Aplica a cualquier rol con sesión.
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| infra | Claves VAPID en `.env` y `.env.example` | — | #166 |
-| back | Módulo `push`: `SuscripcionPush`, endpoints y envío después del commit | — | #167 |
-| front | Service worker: `push`, `notificationclick` y `pushsubscriptionchange` | — | #168 |
-| front | Interruptor "Avisos en este teléfono" y permiso en Cuenta | — | #169 |
-| docs | Fase con lo hecho y prueba en el teléfono | — | #170 |
+| infra | Claves VAPID en `.env` y `.env.example` | #279 | #166 |
+| back | Módulo `push`: `SuscripcionPush`, endpoints y envío después del commit | #279 | #167 |
+| front | Service worker: `push`, `notificationclick` y `pushsubscriptionchange` | #279 | #168 |
+| front | Interruptor "Avisos en este teléfono" y permiso en Cuenta | #279 | #169 |
+| docs | Fase con lo hecho y prueba en el teléfono | #279 | #170 |
 
 **Depende de:** HU-C11, HU-S08 (HTTPS en la red local).

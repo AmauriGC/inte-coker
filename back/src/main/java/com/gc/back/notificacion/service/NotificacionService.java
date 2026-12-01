@@ -89,7 +89,7 @@ public class NotificacionService {
     }
 
     /** Icono según a dónde lleva el aviso. */
-    static String tipoDe(String ruta) {
+    public static String tipoDe(String ruta) {
         if (ruta == null) {
             return "info";
         }
