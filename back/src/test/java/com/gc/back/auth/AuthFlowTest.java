@@ -10,6 +10,8 @@ import org.springframework.http.MediaType;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -162,14 +164,17 @@ class AuthFlowTest extends PruebaIntegracion {
     void elCorreoDeVerificacionSaleEnSegundoPlano() throws Exception {
         String email = "cliente.async@prueba.com";
         AtomicReference<String> hilo = new AtomicReference<>();
+        CountDownLatch enviado = new CountDownLatch(1);
         doAnswer(inv -> {
             hilo.set(Thread.currentThread().getName());
+            enviado.countDown();
             return inv.callRealMethod();
         }).when(correoService).enviarVerificacion(eq(email), anyString(), anyString());
 
         registrar("Ana Async", email, PASSWORD).andExpect(status().isCreated());
 
-        tokenDeVerificacion(email);
+        // Mockito registra la llamada antes de correr la respuesta: se espera al latch, no a verify.
+        assertThat(enviado.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(hilo.get()).isNotNull().isNotEqualTo(Thread.currentThread().getName());
     }
 }

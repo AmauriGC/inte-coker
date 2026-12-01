@@ -2,6 +2,8 @@ package com.gc.back.cuenta.service;
 
 import com.gc.back.archivo.entity.TipoArchivo;
 import com.gc.back.archivo.service.AlmacenamientoService;
+import com.gc.back.auth.dto.AuthResponse;
+import com.gc.back.auth.service.AuthService;
 import com.gc.back.common.exception.RecursoNoEncontradoException;
 import com.gc.back.common.exception.ReglaNegocioException;
 import com.gc.back.correo.dto.AvisoCorreo;
@@ -38,6 +40,7 @@ public class CuentaService {
     private final AlmacenamientoService almacenamiento;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventos;
+    private final AuthService authService;
 
     @Transactional
     public UsuarioResponse actualizarPerfil(PerfilRequest request, UsuarioPrincipal actual) {
@@ -49,9 +52,10 @@ public class CuentaService {
     /**
      * Cambia la contraseña con la sesión abierta. Pide la actual (por si alguien toma el
      * teléfono con la sesión abierta) y avisa por correo, por si no fue la persona.
+     * Cierra las demás sesiones y devuelve tokens nuevos para este dispositivo.
      */
     @Transactional
-    public void cambiarPassword(CambiarPasswordRequest request, UsuarioPrincipal actual) {
+    public AuthResponse cambiarPassword(CambiarPasswordRequest request, UsuarioPrincipal actual) {
         Usuario yo = usuarioService.obtenerEntidad(actual.id());
         if (!passwordEncoder.matches(request.actual(), yo.getPassword())) {
             throw new ReglaNegocioException("Tu contraseña actual no es correcta");
@@ -67,6 +71,13 @@ public class CuentaService {
                 "Tu contraseña cambió",
                 "Si no fuiste tú, restablécela desde \"¿Olvidaste tu contraseña?\" al entrar.",
                 "Ver mi perfil", "/cuenta/perfil", "info"));
+        return authService.emitirTokens(yo);
+    }
+
+    /** Cierra la sesión en todos los dispositivos, también en este. */
+    @Transactional
+    public void cerrarSesiones(UsuarioPrincipal actual) {
+        usuarioService.cerrarSesiones(usuarioService.obtenerEntidad(actual.id()));
     }
 
     /** Sube o reemplaza la foto (portada = false) o la portada (portada = true). */

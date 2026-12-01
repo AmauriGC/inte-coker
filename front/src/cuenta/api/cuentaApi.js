@@ -7,8 +7,10 @@ export const cuentaApi = {
   quitarFoto: () => obtener('/cuenta/foto', { metodo: 'DELETE' }),
   subirPortada: (archivo, alProgreso) => subirArchivo('/cuenta/portada', archivo, { alProgreso }).then((r) => r.datos),
   quitarPortada: () => obtener('/cuenta/portada', { metodo: 'DELETE' }),
-  /** { actual, nueva, confirmacion } */
+  /** { actual, nueva, confirmacion }. Devuelve tokens nuevos: las demás sesiones se cierran. */
   cambiarPassword: (datos) => obtener('/cuenta/password', { metodo: 'PUT', cuerpo: datos }),
+  /** Revoca los tokens de todos los dispositivos, también los de este. */
+  cerrarSesiones: () => obtener('/cuenta/cerrar-sesiones', { metodo: 'POST' }),
 
   /** Todas devuelven la lista completa, con la predeterminada primero. */
   direcciones: (signal) => obtener('/cuenta/direcciones', { signal }),

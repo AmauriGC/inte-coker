@@ -15,6 +15,7 @@ import java.util.UUID;
 /**
  * Genera y valida los JWT. Dos tipos, distinguidos por el claim "tipo":
  * access (va en cada petición) y refresh (solo sirve para pedir un par nuevo).
+ * Los dos llevan la versión de sesión del usuario (claim "sv") para poder revocarlos.
  */
 @Service
 public class JwtService {
@@ -22,6 +23,7 @@ public class JwtService {
     private static final String CLAIM_TIPO = "tipo";
     private static final String TIPO_ACCESS = "access";
     private static final String TIPO_REFRESH = "refresh";
+    private static final String CLAIM_VERSION = "sv";
 
     private final JwtProperties propiedades;
     private final SecretKey clave;
@@ -47,6 +49,7 @@ public class JwtService {
                 .claim("nombre", usuario.nombre())
                 .claim("roles", usuario.roles())
                 .claim("permisos", usuario.permisos())
+                .claim(CLAIM_VERSION, usuario.sesionVersion())
                 .issuedAt(Date.from(ahora))
                 .expiration(Date.from(ahora.plusMillis(propiedades.expirationMs())))
                 .signWith(clave)
@@ -59,20 +62,27 @@ public class JwtService {
                 .id(UUID.randomUUID().toString())
                 .subject(usuario.email())
                 .claim(CLAIM_TIPO, TIPO_REFRESH)
+                .claim(CLAIM_VERSION, usuario.sesionVersion())
                 .issuedAt(Date.from(ahora))
                 .expiration(Date.from(ahora.plusMillis(propiedades.refreshExpirationMs())))
                 .signWith(clave)
                 .compact();
     }
 
-    /** Devuelve el correo del access token o lanza JwtException. */
-    public String validarAccessToken(String token) {
-        return leer(token, TIPO_ACCESS).getSubject();
+    /** Correo y versión de sesión del access token, o lanza JwtException. */
+    public TokenLeido validarAccessToken(String token) {
+        return leido(leer(token, TIPO_ACCESS));
     }
 
-    /** Devuelve el correo del refresh token o lanza JwtException. */
-    public String validarRefreshToken(String token) {
-        return leer(token, TIPO_REFRESH).getSubject();
+    /** Correo y versión de sesión del refresh token, o lanza JwtException. */
+    public TokenLeido validarRefreshToken(String token) {
+        return leido(leer(token, TIPO_REFRESH));
+    }
+
+    /** Los tokens emitidos antes de existir la versión no la traen: cuentan como 0. */
+    private static TokenLeido leido(Claims claims) {
+        Integer version = claims.get(CLAIM_VERSION, Integer.class);
+        return new TokenLeido(claims.getSubject(), version == null ? 0 : version);
     }
 
     public long expiracionAccessSegundos() {
