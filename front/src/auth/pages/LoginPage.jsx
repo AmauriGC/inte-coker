@@ -1,4 +1,4 @@
-import { KeyRound, Mail, User } from 'lucide-react';
+import { KeyRound, LockKeyhole, Mail, User } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
@@ -28,6 +28,22 @@ function Aviso({ children }) {
   );
 }
 
+/** 429 del back: demasiados intentos. Se ofrece restablecer la contraseña en lugar de seguir probando. */
+function AvisoBloqueo({ mensaje }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} role="alert" className="flex gap-3 rounded-2xl bg-[#F6DAD7] px-4 py-3 text-[#8C1D17]">
+      <LockKeyhole size={20} className="mt-0.5 shrink-0" aria-hidden />
+      <div className="grid gap-1 text-[13.5px]">
+        <p className="font-semibold">Entrada pausada por seguridad</p>
+        <p className="font-medium">{mensaje}</p>
+        <Link to="/olvide-password" className="font-semibold underline underline-offset-2">
+          Restablecer mi contraseña
+        </Link>
+      </div>
+    </motion.div>
+  );
+}
+
 function FormEntrar({ alPendiente }) {
   const { entrar, cambiarRol } = useSesion();
   const { notificar } = useNotificaciones();
@@ -36,6 +52,7 @@ function FormEntrar({ alPendiente }) {
   const [datos, setDatos] = useState({ email: '', password: '' });
   const [rolesPorElegir, setRolesPorElegir] = useState(null);
   const { enviar, enviando, error, errores } = useEnvio(entrar);
+  const bloqueado = error?.estado === 429;
 
   async function alEnviar(e) {
     e.preventDefault();
@@ -69,7 +86,8 @@ function FormEntrar({ alPendiente }) {
       {rolesPorElegir && <SelectorRol roles={rolesPorElegir} activo={null} alElegir={elegirRol} />}
     </Hoja>
     <form onSubmit={alEnviar} className="grid gap-4" noValidate>
-      {error && !Object.keys(errores).length && <Aviso>{error.message}</Aviso>}
+      {bloqueado && <AvisoBloqueo mensaje={error.message} />}
+      {error && !bloqueado && !Object.keys(errores).length && <Aviso>{error.message}</Aviso>}
       <Campo etiqueta="Correo" type="email" autoComplete="email" icono={Mail} placeholder="tu@correo.com" value={datos.email} error={errores.email}
         onChange={(e) => setDatos({ ...datos, email: e.target.value })} required />
       <Campo etiqueta="Contraseña" type="password" autoComplete="current-password" icono={KeyRound} placeholder="Tu contraseña" value={datos.password} error={errores.password}
