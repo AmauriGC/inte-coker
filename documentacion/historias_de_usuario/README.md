@@ -101,4 +101,4 @@ no le quedan tareas abiertas ni historias que la bloqueen.
 | HU-S14 (#256) | Despliegue en EC2 | Sistema | infra | P0 | M | Hecha | HU-S06, HU-S10 |
 | HU-S11 (#106) | Límite de intentos al entrar | Sistema | auth | P1 | M | Pendiente | HU-S02 |
 | HU-S12 (#107) | Cerrar sesión en todos lados | Sistema | auth | P2 | M | Pendiente | HU-S02 |
-| HU-S13 (#108) | Correos de cuenta en segundo plano | Sistema | auth | P2 | S | Pendiente | HU-S02 |
+| HU-S13 (#108) | Correos de cuenta en segundo plano | Sistema | auth | P2 | S | Hecha | HU-S02 |
