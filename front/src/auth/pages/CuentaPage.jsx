@@ -10,6 +10,7 @@ import { useFavoritos } from '../../favoritos/context/FavoritosContext';
 import { abrirHojaInstalar, instalar } from '../../pwa/estadoPwa';
 import { usePwa } from '../../pwa/usePwa';
 import Encabezado from '../../layout/Encabezado';
+import FilaAvisosPush from '../../notificaciones/components/FilaAvisosPush';
 import { useNotificaciones } from '../../notificaciones/context/NotificacionesContext';
 import { usePedidos } from '../../pedidos/context/PedidosContext';
 import SelectorRol from '../components/SelectorRol';
@@ -148,6 +149,7 @@ export default function CuentaPage() {
           <Fila a="/comparar" Icono={Columns3} texto="Comparar muebles" detalle={comparando.length ? `${comparando.length} en tu lista` : 'Hasta 3, lado a lado'} i={4} />
         )}
         <Fila a="/cuenta/perfil" Icono={KeyRound} texto="Perfil y seguridad" detalle="Foto, portada, nombre y contraseña" i={5} />
+        <FilaAvisosPush i={6} />
       </ul>
 
       {(instalable || ios) && (

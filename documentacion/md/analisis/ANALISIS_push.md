@@ -1,6 +1,7 @@
 # ANÁLISIS · notificaciones push reales (Web Push)
 
-- Estado: Por hacer (documentado el 07/11/2026, sin código)
+- Estado: Implementado en la fase 29 (01/12/2026); ver `md/en_progreso/FASE_29_push.md`.
+  Se eligió el cifrado propio (`CifradoPush`) en lugar de la librería.
 - Relacionado: `FASE_20_cuentas.md` (avisos en la cuenta), `FASE_22_pwa.md`
 
 ## Qué hay hoy y qué falta
