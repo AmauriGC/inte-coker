@@ -62,7 +62,7 @@ el JWT y se validan con `@PreAuthorize`.
 - [x] Fase 20 — Avisos en la cuenta, solicitud de vendedor y transportistas del vendedor
 - [x] Fase 21 — Cada rol con sus vistas: administrador supervisor y navegación por rol
 - [x] Fase 22 — PWA más sólida: errores por ruta, instalar en iPhone, red lenta, capturas e insignia
-- [ ] Fase 23 — Despliegue en EC2 con Jenkins (tres contenedores)
+- [x] Fase 23 — Despliegue en EC2 con Jenkins (tres contenedores)
 
 ## Fases documentadas
 
@@ -91,7 +91,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 20 | `md/hechos/FASE_20_cuentas.md` | hecho |
 | 21 | `md/hechos/FASE_21_vistas_por_rol.md` | hecho |
 | 22 | `md/hechos/FASE_22_pwa.md` | hecho |
-| 23 | `md/en_progreso/FASE_23_despliegue_ec2.md` | en progreso |
+| 23 | `md/hechos/FASE_23_despliegue_ec2.md` | hecho |
 
 ## Pendientes después de las fases
 

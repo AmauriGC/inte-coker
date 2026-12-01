@@ -81,3 +81,10 @@ Problemas encontrados y resueltos:
 | `git fetch` a GitHub cortado: `GnuTLS recv error (-110)` | `git config --system http.version HTTP/1.1` en la imagen |
 | `docker run` rechaza `gc-ci-mysql-chore/jenkins-1` | El nombre del contenedor reemplaza `/` por `-` |
 | Maven sin conexión a Central a media descarga (red inestable) | Se reintenta; las dependencias quedan en `jenkins_home/.m2` y la siguiente corrida no las baja |
+
+## Webhook (cierre de HU-S09, 01/12/2026)
+
+El webhook se dejó para el despliegue en EC2 (fase 23) en lugar del túnel hacia la laptop:
+GitHub avisa a `http://34.202.187.146:8080/github-webhook/` en cada push y el job `GC`
+(rama `main`, "GitHub hook trigger for GITScm polling") se dispara solo. El Jenkins local
+sigue con el escaneo cada 2 minutos. Detalle en `infra/GUIA_DOCKER_JENKINS.md`, sección 10.
