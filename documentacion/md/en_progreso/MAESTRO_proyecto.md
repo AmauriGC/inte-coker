@@ -64,7 +64,7 @@ el JWT y se validan con `@PreAuthorize`.
 - [x] Fase 22 — PWA más sólida: errores por ruta, instalar en iPhone, red lenta, capturas e insignia
 - [x] Fase 23 — Despliegue en EC2 con Jenkins (tres contenedores)
 - [x] Fase 24 — HTTPS en EC2 con DuckDNS y Let's Encrypt
-- [ ] Fase 25 — Correos de cuenta en segundo plano
+- [x] Fase 25 — Correos de cuenta en segundo plano
 - [ ] Fase 26 — Límite de intentos al entrar
 - [ ] Fase 27 — Cerrar sesión en todos los dispositivos
 - [ ] Fase 28 — AR en el teléfono
@@ -99,7 +99,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 22 | `md/hechos/FASE_22_pwa.md` | hecho |
 | 23 | `md/hechos/FASE_23_despliegue_ec2.md` | hecho |
 | 24 | `md/hechos/FASE_24_https_ec2.md` | hecho |
-| 25 | `md/en_progreso/FASE_25_correos_segundo_plano.md` | en progreso |
+| 25 | `md/hechos/FASE_25_correos_segundo_plano.md` | hecho |
 | 26 | `md/pendientes/FASE_26_limite_intentos.md` | pendiente |
 | 27 | `md/pendientes/FASE_27_cerrar_sesion_todos.md` | pendiente |
 | 28 | `md/pendientes/FASE_28_ar_telefono.md` | pendiente |
