@@ -310,7 +310,7 @@ un nginx de proxy (fase 24).
 
 | Módulo | Prioridad | Tamaño | Estado | Fase | Tarjeta |
 |---|---|---|---|---|---|
-| auth | P1 | M | Pendiente | `ANALISIS_seguridad.md` #1 | #106 |
+| auth | P1 | M | Hecha | 26 | #106 |
 
 **Criterios de aceptación**
 
@@ -321,8 +321,8 @@ un nginx de proxy (fase 24).
 
 | Capa | Tarea | PR | Tarjeta |
 |---|---|---|---|
-| back | Contador por correo e IP con bloqueo temporal y prueba | — | #247 |
-| front | Mensaje de bloqueo en Entrar | — | #248 |
+| back | Contador por correo e IP con bloqueo temporal y prueba | #270 | #247 |
+| front | Mensaje de bloqueo en Entrar | #270 | #248 |
 
 **Depende de:** HU-S02.
 

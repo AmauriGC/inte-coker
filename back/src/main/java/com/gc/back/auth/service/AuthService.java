@@ -38,6 +38,7 @@ public class AuthService {
 
     private final UsuarioService usuarioService;
     private final TokenCorreoService tokenCorreoService;
+    private final LimiteIntentosService limiteIntentos;
     private final ApplicationEventPublisher eventos;
     private final NotificacionService notificacionService;
     private final JwtService jwtService;
@@ -66,11 +67,18 @@ public class AuthService {
                 .ifPresent(this::enviarVerificacion);
     }
 
+    /** Con 5 fallos seguidos del mismo correo (o 20 de la misma IP) responde 429 un rato. */
     @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request, String ip) {
+        limiteIntentos.revisar(request.email(), ip);
         Usuario usuario = usuarioService.buscarPorEmail(request.email())
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPassword()))
-                .orElseThrow(() -> new CredencialesInvalidasException("Correo o contraseña incorrectos"));
+                .orElse(null);
+        if (usuario == null) {
+            limiteIntentos.fallo(request.email(), ip);
+            throw new CredencialesInvalidasException("Correo o contraseña incorrectos");
+        }
+        limiteIntentos.exito(request.email());
         validarQuePuedeEntrar(usuario);
         return emitirTokens(usuario);
     }
