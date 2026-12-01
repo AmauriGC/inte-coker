@@ -96,8 +96,9 @@ no le quedan tareas abiertas ni historias que la bloqueen.
 | HU-S05 (#101) | Docker | Sistema | infra | P1 | M | Hecha | HU-S01 |
 | HU-S06 (#102) | Jenkins | Sistema | infra | P1 | M | Hecha | HU-S05 |
 | HU-S08 (#103) | HTTPS en la red local | Sistema | infra | P1 | M | Pendiente | HU-S05 |
-| HU-S09 (#104) | Webhook de GitHub para Jenkins | Sistema | infra | P2 | S | Pendiente | HU-S06, HU-S08 |
-| HU-S10 (#105) | Primera versión estable | Sistema | infra | P0 | S | Pendiente | HU-S06 |
+| HU-S09 (#104) | Webhook de GitHub para Jenkins | Sistema | infra | P2 | S | Hecha | HU-S06 |
+| HU-S10 (#105) | Primera versión estable | Sistema | infra | P0 | S | Hecha | HU-S06 |
+| HU-S14 (#256) | Despliegue en EC2 | Sistema | infra | P0 | M | Hecha | HU-S06, HU-S10 |
 | HU-S11 (#106) | Límite de intentos al entrar | Sistema | auth | P1 | M | Pendiente | HU-S02 |
 | HU-S12 (#107) | Cerrar sesión en todos lados | Sistema | auth | P2 | M | Pendiente | HU-S02 |
 | HU-S13 (#108) | Correos de cuenta en segundo plano | Sistema | auth | P2 | S | Pendiente | HU-S02 |
