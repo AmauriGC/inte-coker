@@ -25,7 +25,9 @@ import { catalogoApi } from '../api/catalogoApi';
 import BotonFavorito from '../components/BotonFavorito';
 import { colorInicial } from '../../common/utils/colores';
 import MuestrasColor from '../components/MuestrasColor';
+import { urlArchivo } from '../../app/config';
 import Visor3D from '../components/Visor3D';
+import { abrirEnChrome, abrirSceneViewer, AVISOS_AR, casoSinAR, URL_ARCORE } from '../utils/ar';
 
 const aparece = (i) => ({
   initial: { opacity: 0, y: 12 },
@@ -180,25 +182,38 @@ export default function DetallePage({ enPanel = false }) {
   const salida = enPanel ? '/panel/muebles' : '/catalogo';
   const volver = () => (enPanel || window.history.length <= 1 ? navegar(salida) : navegar(-1));
 
-  async function copiarEnlace() {
+  const copiarEnlace = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       notificar({ tipo: 'exito', titulo: 'Enlace copiado', texto: 'Ábrelo en tu celular para usar AR.', guardar: false });
     } catch {
       notificar({ tipo: 'error', titulo: 'No se pudo copiar el enlace', guardar: false });
     }
-  }
+  }, [notificar]);
+
+  /** Aviso según el caso (computadora, app, navegador, falta ARCore...) con lo que puede hacer. */
+  const avisarSinAR = useCallback(async (caso) => {
+    const eleccion = await informar(AVISOS_AR[caso]);
+    if (eleccion === 'ok') {
+      if (caso === 'app' || caso === 'navegador') abrirEnChrome();
+      if (caso === 'android') abrirSceneViewer(urlArchivo(mueble.modeloUrl), mueble.nombre);
+    } else if (eleccion === 'extra') {
+      if (caso === 'android') window.location.href = URL_ARCORE;
+      else copiarEnlace();
+    }
+  }, [mueble, copiarEnlace]);
 
   async function verEnMiEspacio() {
-    if (visor.current?.verEnAR()) return;
-    const eleccion = await informar({
-      titulo: 'AR disponible en tu celular',
-      texto: 'Abre esta página en un teléfono Android con ARCore o en un iPhone para ver el mueble a escala real en tu espacio.',
-      boton: 'Entendido',
-      extra: 'Copiar enlace',
-    });
-    if (eleccion === 'extra') copiarEnlace();
+    if (await visor.current?.verEnAR()) return;
+    avisarSinAR(casoSinAR());
   }
+
+  // Scene Viewer no abrió (sin app de Google): Android vuelve a la página con #sin-ar.
+  useEffect(() => {
+    if (!mueble || window.location.hash !== '#sin-ar') return;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    avisarSinAR('android');
+  }, [mueble, avisarSinAR]);
 
   async function compartir() {
     if (navigator.share) {
