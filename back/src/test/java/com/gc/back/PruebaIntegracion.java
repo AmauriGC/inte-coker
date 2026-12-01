@@ -1,6 +1,7 @@
 package com.gc.back;
 
 import com.gc.back.correo.service.CorreoService;
+import com.gc.back.push.service.ClientePush;
 import com.jayway.jsonpath.JsonPath;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -44,6 +46,10 @@ public abstract class PruebaIntegracion {
 
     @MockitoSpyBean
     protected CorreoService correoService;
+
+    /** Servicio push simulado: ninguna prueba sale a internet. Por defecto responde 0. */
+    @MockitoBean
+    protected ClientePush clientePush;
 
     protected ResultActions registrar(String nombre, String email, String password) throws Exception {
         return enviar("/api/auth/registro",

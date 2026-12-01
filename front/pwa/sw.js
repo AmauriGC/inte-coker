@@ -62,6 +62,52 @@ self.addEventListener('message', (event) => {
   if (event.data?.tipo === 'LIMPIAR_API') event.waitUntil(caches.delete(CACHE_API));
 });
 
+// ---------- Avisos push (fase 29) ----------
+
+/** El back manda { titulo, texto, ruta, tipo } cifrado; el navegador ya lo entrega descifrado. */
+self.addEventListener('push', (event) => {
+  let aviso;
+  try {
+    aviso = event.data ? event.data.json() : {};
+  } catch {
+    aviso = { texto: event.data?.text() };
+  }
+  const titulo = aviso.titulo || 'GC-Confort';
+  event.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: aviso.texto || '',
+      icon: '/iconos/icono-192.png',
+      badge: '/iconos/icono-192.png',
+      tag: aviso.ruta || aviso.tipo || 'gc-aviso',
+      renotify: true,
+      data: { ruta: aviso.ruta || '/avisos' },
+    }),
+  );
+});
+
+/** Al tocar el aviso: enfoca una ventana abierta de la app y la lleva a la ruta, o abre una. */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const destino = new URL(event.notification.data?.ruta || '/avisos', self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((v) => new URL(v.url).origin === self.location.origin);
+      if (abierta) return abierta.focus().then((v) => (v ?? abierta).navigate(destino));
+      return self.clients.openWindow(destino);
+    }),
+  );
+});
+
+/**
+ * El navegador cambió la suscripción: se renueva con la misma clave. El service worker no tiene
+ * la sesión, así que la app la manda al back la próxima vez que se abra (sincronizarPush).
+ */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const clave = event.oldSubscription?.options?.applicationServerKey;
+  if (!clave) return;
+  event.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave }));
+});
+
 // ---------- Utilidades (práctica 4.2) ----------
 
 /** Copia la respuesta agregando la fecha en que se guardó. */
