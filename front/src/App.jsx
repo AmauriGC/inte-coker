@@ -5,7 +5,9 @@ import { router } from './app/router';
 import SesionProvider from './auth/context/SesionProvider';
 import FavoritosProvider from './favoritos/context/FavoritosProvider';
 import Splash from './layout/Splash';
+import AvisosProvider from './notificaciones/context/AvisosProvider';
 import NotificacionesProvider from './notificaciones/context/NotificacionesProvider';
+import PedidosProvider from './pedidos/context/PedidosProvider';
 import AvisosPwa from './pwa/AvisosPwa';
 
 /** Tiempo mínimo del splash para que su animación se vea completa. */
@@ -24,7 +26,11 @@ export default function App() {
       <NotificacionesProvider>
         <SesionProvider>
           <FavoritosProvider>
-            <RouterProvider router={router} />
+            <PedidosProvider>
+              <AvisosProvider>
+                <RouterProvider router={router} />
+              </AvisosProvider>
+            </PedidosProvider>
           </FavoritosProvider>
         </SesionProvider>
         <AvisosPwa />

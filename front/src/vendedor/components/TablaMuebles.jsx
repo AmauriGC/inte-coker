@@ -17,11 +17,22 @@ function EstadoArchivo({ listo, texto }) {
   );
 }
 
+/** Existencias: en rojo cuando se agotó. */
+function Existencias({ n }) {
+  return n === 0 ? (
+    <span className="inline-flex rounded-full bg-[#F6DAD7] px-2.5 py-1 text-[12px] font-semibold text-[#8C1D17]">Agotado</span>
+  ) : (
+    <span className="text-texto">
+      <span className="font-semibold text-tinta">{n}</span> en existencia
+    </span>
+  );
+}
+
 function Acciones({ mueble, alEditar, alEliminar }) {
   const boton = 'grid size-9 place-items-center rounded-full text-texto hover:bg-crema';
   return (
     <div className="flex justify-end gap-1">
-      <Link to={`/mueble/${mueble.slug}`} className={boton} aria-label={`Ver ${mueble.nombre}`}>
+      <Link to={`/panel/muebles/${mueble.slug}`} className={boton} aria-label={`Ver ${mueble.nombre}`}>
         <Eye className="size-[17px]" />
       </Link>
       <button type="button" onClick={() => alEditar(mueble)} className={boton} aria-label={`Editar ${mueble.nombre}`}>
@@ -38,12 +49,13 @@ function Acciones({ mueble, alEditar, alEliminar }) {
 export default function TablaMuebles({ muebles, alEditar, alEliminar, alPublicar, publicando }) {
   return (
     <>
-      <div className="hidden overflow-hidden rounded-[24px] border border-linea bg-white md:block">
+      <div className="hidden overflow-hidden rounded-[24px] border border-linea bg-white lg:block">
         <table className="w-full text-left text-[14px]">
           <thead className="border-b border-linea bg-crema/50 text-[12px] uppercase tracking-wider text-gris">
             <tr>
               <th className="px-5 py-3 font-semibold">Mueble</th>
               <th className="px-3 py-3 font-semibold">Medidas</th>
+              <th className="px-3 py-3 font-semibold">Existencias</th>
               <th className="px-3 py-3 font-semibold">Archivos</th>
               <th className="px-3 py-3 font-semibold">Publicado</th>
               <th className="px-5 py-3 text-right font-semibold">Acciones</th>
@@ -65,6 +77,9 @@ export default function TablaMuebles({ muebles, alEditar, alEliminar, alPublicar
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-texto">{medidas(m)}</td>
+                  <td className="whitespace-nowrap px-3 py-3">
+                    <Existencias n={m.existencias} />
+                  </td>
                   <td className="px-3 py-3">
                     <div className="flex flex-wrap gap-1.5">
                       <EstadoArchivo listo={Boolean(m.modeloUrl)} texto="3D" />
@@ -84,7 +99,7 @@ export default function TablaMuebles({ muebles, alEditar, alEliminar, alPublicar
         </table>
       </div>
 
-      <ul className="grid gap-3 md:hidden">
+      <ul className="grid gap-3 lg:hidden">
         <AnimatePresence initial={false}>
           {muebles.map((m) => (
             <motion.li key={m.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40 }} className="rounded-[22px] border border-linea bg-white p-3">
@@ -93,7 +108,12 @@ export default function TablaMuebles({ muebles, alEditar, alEliminar, alPublicar
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-[15.5px] font-semibold">{m.nombre}</p>
                   <p className="truncate text-[12.5px] text-gris">{medidas(m)}</p>
-                  <p className="mt-0.5 text-[14px] font-bold">{precio(m.precio)}</p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px] font-bold">
+                    {precio(m.precio)}
+                    <span className="text-[12.5px] font-normal">
+                      <Existencias n={m.existencias} />
+                    </span>
+                  </p>
                 </div>
                 <Interruptor activo={m.publicado} alCambiar={(v) => alPublicar(m, v)} deshabilitado={publicando === m.id} etiqueta={`Publicar ${m.nombre}`} />
               </div>

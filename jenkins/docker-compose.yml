@@ -31,6 +31,6 @@ volumes:
   jenkins_home:
 
 networks:
-  # Red fija: el pipeline levanta aquí el MySQL de pruebas y Jenkins lo alcanza por nombre.
+  # Red fija de Jenkins. El pipeline ya no la usa (crea una red por build para sus pruebas).
   gc-ci:
     name: gc-ci
