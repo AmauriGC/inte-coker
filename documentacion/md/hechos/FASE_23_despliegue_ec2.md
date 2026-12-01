@@ -1,8 +1,9 @@
 # FASE 23 · Despliegue en EC2 con Jenkins
 
 - Maestro: MAESTRO_proyecto.md
-- Estado: En progreso
-- Fecha: 20/11/2026
+- Estado: Hecho
+- Fecha: 20/11/2026 (cierre: 01/12/2026)
+- Traza: HU-S14 (#256), HU-S09 (#104), HU-S10 (#105)
 
 ## Objetivo
 
@@ -29,7 +30,7 @@ Ajustes acordados (30/11/2026):
 
 ## Cambios
 
-- [ ] Jenkinsfile
+- [x] Jenkinsfile
   - Pruebas del back en un contenedor JDK y un MySQL desechable, en una red propia del
     build (ya no depende de la red `gc-ci` ni de Java instalado en el agente).
   - Lint y build del front en un contenedor Node.
@@ -41,25 +42,50 @@ Ajustes acordados (30/11/2026):
     `origin/`); si la rama no es `develop`, `test` o `main`, el build falla.
   - Una credencial por ambiente: `gc-env-test` y `gc-env-main`.
   - `main` no corre pruebas y publica en 8081 (front) y 8082 (back).
-- [ ] Memoria: `JAVA_OPTS` con heap fijo (`-Xmx384m`) y MySQL con buffer pool de 128M y
+- [x] Memoria: `JAVA_OPTS` con heap fijo (`-Xmx384m`) y MySQL con buffer pool de 128M y
   `performance_schema` apagado, ajustables desde el `.env`. Medido en local: back ~385 MB,
   mysql ~265 MB, front ~25 MB.
-- [ ] `VENDEDOR_DEMO_EMAIL` y `VENDEDOR_DEMO_PASSWORD` llegan al back desde el compose.
-- [ ] `jenkins/jenkins.yaml` (local) con las dos credenciales.
-- [ ] docker-compose.yml
+- [x] `VENDEDOR_DEMO_EMAIL` y `VENDEDOR_DEMO_PASSWORD` llegan al back desde el compose.
+- [x] `jenkins/jenkins.yaml` (local) con las dos credenciales.
+- [x] docker-compose.yml
   - El puerto del back solo escucha en `127.0.0.1` (Swagger desde la propia máquina); desde
     fuera todo entra por nginx.
   - `PUBLIC_URL` para los enlaces de los correos en EC2.
-- [ ] `.env.example` con `PUBLIC_URL`.
-- [ ] Guía de EC2 en `infra/GUIA_DOCKER_JENKINS.md`.
+- [x] `.env.example` con `PUBLIC_URL`.
+- [x] Guía de EC2 en `infra/GUIA_DOCKER_JENKINS.md`.
 
 ## Pruebas
 
 - `docker compose config` con un `.env` de ejemplo.
 - `docker compose up --wait` en local: los tres contenedores sanos y `/api/muebles` responde por nginx.
-- Primer despliegue en la EC2 con el job de Jenkins y la prueba de humo en verde.
+- `./mvnw verify` (38 pruebas, 0 fallos) y `npm run lint` + `npm run build` antes del PR #253.
+- Primer despliegue en la EC2 (build 2 del job `GC`, 01/12/2026): la etapa Preparar tomó
+  `main` de `GIT_BRANCH`, saltó las pruebas, construyó y levantó los tres servicios sanos y
+  la prueba de humo quedó en verde en ~1.5 minutos. El build 1 falló a propósito porque aún
+  no existía la credencial `gc-env-main`.
+- Desde fuera: `http://34.202.187.146:8081` responde (PWA y `/api/muebles`); el 8082 no
+  responde (solo `127.0.0.1`). Memoria en la instancia: back ~349 MB, mysql ~266 MB,
+  front ~5 MB.
+- Webhook de GitHub hacia `http://34.202.187.146:8080/github-webhook/`: ping con 200 y el
+  merge a `main` de este cierre disparó el job sin intervención.
+
+## Instancia
+
+| Punto | Valor |
+|---|---|
+| Nombre | `Apps` (`i-0a25c6cf3577c26d3`), compartida con otros dos proyectos |
+| Tipo | `c7i-flex.large` (2 vCPU, 4 GB), Ubuntu 26.04 LTS, 30 GB gp3 |
+| IP elástica | `34.202.187.146` |
+| Security group | `apps-escuela-sg`: 22, 8080 (Jenkins y webhook) y 8081 (front) |
+| Software | Swap de 2 GB, Docker 29 con compose, OpenJDK 21, Jenkins 2.580 (`-Xmx768m`) |
+| Jenkins | Job `GC` (Pipeline from SCM, `*/main`, GitHub hook trigger) y credencial `gc-env-main` |
+
+La cuenta es de AWS Academy (Learner Lab): la instancia se apaga al terminar la sesión del
+laboratorio. Docker y Jenkins arrancan solos y los contenedores tienen
+`restart: unless-stopped`; la IP elástica conserva la dirección.
 
 ## Pendientes al cerrar
 
 - Dominio y HTTPS (`md/analisis/ANALISIS_https.md`): sin HTTPS no se registra el service
-  worker ni funcionan la cámara y el GPS fuera de `localhost`.
+  worker ni funcionan la cámara y el GPS fuera de `localhost`. Dominio elegido:
+  `gc-conford.duckdns.org` (apunta a `34.202.187.146`); se hace en la siguiente fase.
