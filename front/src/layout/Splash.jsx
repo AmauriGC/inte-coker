@@ -37,7 +37,7 @@ export default function Splash() {
 
       <motion.div {...sube(0.9)} className="relative mt-14 h-[190px] w-[300px] max-w-[80vw]">
         <div aria-hidden className="absolute inset-x-[50px] bottom-1.5 h-[22px] animate-sombra rounded-[50%] bg-black/60 blur-[10px]" />
-        <img src="/sofa.webp" alt="" className="absolute inset-x-0 bottom-[18px] h-40 w-full animate-flotar object-contain" />
+        <img src={`${import.meta.env.BASE_URL}sofa.webp`} alt="" className="absolute inset-x-0 bottom-[18px] h-40 w-full animate-flotar object-contain" />
       </motion.div>
 
       <div className="absolute inset-x-[60px] bottom-[92px] mx-auto flex max-w-xs flex-col items-center gap-2.5">

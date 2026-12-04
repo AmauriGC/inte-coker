@@ -16,6 +16,12 @@
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const API_ORIGEN = '__API_ORIGEN__';
+const API_PREFIJO = '__API_PREFIJO__';
+// Ruta donde vive la app ("/" o "/gc-confort/" detrás del proxy de EC2).
+const BASE = '__BASE__';
+
+/** Ruta de la app ("/avisos") a URL completa dentro de la base. */
+const enBase = (ruta) => new URL(BASE + ruta.replace(/^\/+/, ''), self.location.origin).href;
 
 const CACHE_ESTATICO = `gc-estatico-${VERSION}`;
 const CACHE_API = 'gc-api-v1';
@@ -76,8 +82,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: aviso.texto || '',
-      icon: '/iconos/icono-192.png',
-      badge: '/iconos/icono-192.png',
+      icon: BASE + 'iconos/icono-192.png',
+      badge: BASE + 'iconos/icono-192.png',
       tag: aviso.ruta || aviso.tipo || 'gc-aviso',
       renotify: true,
       data: { ruta: aviso.ruta || '/avisos' },
@@ -88,7 +94,7 @@ self.addEventListener('push', (event) => {
 /** Al tocar el aviso: enfoca una ventana abierta de la app y la lleva a la ruta, o abre una. */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const destino = new URL(event.notification.data?.ruta || '/avisos', self.location.origin).href;
+  const destino = enBase(event.notification.data?.ruta || '/avisos');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {
       const abierta = ventanas.find((v) => new URL(v.url).origin === self.location.origin);
@@ -191,12 +197,12 @@ async function navegacion(request) {
   const red = fetch(request);
   red.catch(() => {}); // si gana la copia y luego la red falla, que no quede un rechazo suelto
   const respaldo = new Promise((resolver) => {
-    setTimeout(async () => resolver(await caches.match('/index.html', { ignoreVary: true })), ESPERA_NAVEGACION_MS);
+    setTimeout(async () => resolver(await caches.match(BASE + 'index.html', { ignoreVary: true })), ESPERA_NAVEGACION_MS);
   });
   try {
     return await Promise.race([red, respaldo.then((copia) => copia ?? red)]);
   } catch {
-    return (await caches.match('/index.html', { ignoreVary: true })) ?? Response.error();
+    return (await caches.match(BASE + 'index.html', { ignoreVary: true })) ?? Response.error();
   }
 }
 
@@ -213,16 +219,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin && request.mode === 'navigate') return event.respondWith(navegacion(request));
 
   // Va antes que los estáticos: en Docker el back comparte origen con la página (nginx).
-  if (url.origin === API_ORIGEN) {
-    if (url.pathname.startsWith('/uploads/')) {
+  // ruta: la del back sin el prefijo del proxy ("/gc-confort/api/x" -> "/api/x").
+  if (url.origin === API_ORIGEN && url.pathname.startsWith(API_PREFIJO)) {
+    const ruta = '/' + url.pathname.slice(API_PREFIJO.length);
+    if (ruta.startsWith('/uploads/')) {
       return event.respondWith(cacheFirst(request, { nombreCache: CACHE_ARCHIVOS, ttl: TTL_ARCHIVOS, limite: LIMITE_ARCHIVOS }));
     }
-    if (RUTAS_API_PUBLICAS.some((r) => r.test(url.pathname))) return event.respondWith(networkFirstApi(request));
-    if (url.pathname.startsWith('/api/')) return undefined;
+    if (RUTAS_API_PUBLICAS.some((r) => r.test(ruta))) return event.respondWith(networkFirstApi(request));
+    if (ruta.startsWith('/api/')) return undefined;
   }
 
   if (url.origin === self.location.origin) {
-    if (url.pathname.startsWith('/assets/')) return event.respondWith(cacheFirst(request, { nombreCache: CACHE_ESTATICO }));
+    if (url.pathname.startsWith(BASE + 'assets/')) return event.respondWith(cacheFirst(request, { nombreCache: CACHE_ESTATICO }));
     // Solo archivos estáticos conocidos: nunca /src, /@vite ni otras rutas del servidor de desarrollo.
     if (PRECACHE.includes(url.pathname) || EXTENSIONES_ESTATICAS.test(url.pathname)) {
       return event.respondWith(cacheFirst(request, { nombreCache: CACHE_ESTATICO, ttl: TTL_ESTATICO }));

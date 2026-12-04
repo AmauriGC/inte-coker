@@ -21,7 +21,7 @@ export default function MarcoCuenta({ titulo, subtitulo, children, volverA = '/'
           </button>
           <div aria-hidden className="absolute bottom-7 left-1/2 h-5 w-44 -translate-x-1/2 animate-sombra rounded-[50%] bg-black/30 blur-md" />
           <motion.img
-            src="/sillon.webp"
+            src={`${import.meta.env.BASE_URL}sillon.webp`}
             alt=""
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

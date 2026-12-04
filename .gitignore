@@ -35,3 +35,6 @@ desktop.ini
 
 # Configuración local de Claude Code (permisos personales)
 .claude/settings.local.json
+
+# Certificados y llaves del proxy (solo viven en la instancia)
+infra/proxy/certbot/
