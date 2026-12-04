@@ -6,14 +6,19 @@
 // develop: pruebas del back con un MySQL desechable + lint y build del front (sin desplegar).
 // test:    lo mismo y despliegue con las etapas de la práctica gcca-pmng:
 //          parar servicios, eliminar imágenes, construir sin caché, levantar y prueba de humo.
-// main:    solo despliegue: es el mismo código que ya pasó las pruebas en test, y así la
+// prod:    solo despliegue: es el mismo código que ya pasó las pruebas en test, y así la
 //          instancia no carga con otro MySQL, Maven y Node en producción.
-// Cualquier otra rama, o una rama que no se pueda saber, hace fallar el build.
+// main solo guarda la subida inicial y ya no se despliega. Cualquier otra rama, o una rama
+// que no se pueda saber, hace fallar el build.
+//
+// En EC2 existe la red Docker "proxy" del nginx de ~/environment: ahí el despliegue suma
+// docker-compose.proxy.yml, que quita los puertos del host y deja el front en esa red con el
+// alias gc-<rama>-front. Sin esa red (Jenkins local) los puertos se publican como siempre.
 //
 // La rama sale de BRANCH_NAME (job multibranch, como el Jenkins local) o de GIT_BRANCH
 // (job de Pipeline "from SCM", como en EC2: llega como "origin/test").
 //
-// Credenciales requeridas (Secret file), una por ambiente: "gc-env-test" y "gc-env-main".
+// Credenciales requeridas (Secret file), una por ambiente: "gc-env-test" y "gc-env-prod".
 
 pipeline {
     agent any
@@ -30,11 +35,11 @@ pipeline {
             steps {
                 script {
                     def rama = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').replaceFirst('^origin/', '')
-                    if (!(rama in ['develop', 'test', 'main'])) {
-                        error("Rama no soportada: '${rama}'. El pipeline solo corre en develop, test y main.")
+                    if (!(rama in ['develop', 'test', 'prod'])) {
+                        error("Rama no soportada: '${rama}'. El pipeline solo corre en develop, test y prod.")
                     }
                     env.RAMA = rama
-                    env.CORRER_PRUEBAS = rama == 'main' ? 'false' : 'true'
+                    env.CORRER_PRUEBAS = rama == 'prod' ? 'false' : 'true'
                     // Nombre de la red y los contenedores de pruebas de este build.
                     env.CI_ID = "gc-ci-${rama}-${env.BUILD_NUMBER}"
                     echo "Rama ${env.RAMA}; pruebas: ${env.CORRER_PRUEBAS}"
@@ -95,19 +100,30 @@ pipeline {
 
         stage('Desplegar') {
             when {
-                expression { env.RAMA == 'test' || env.RAMA == 'main' }
+                expression { env.RAMA == 'test' || env.RAMA == 'prod' }
             }
             environment {
                 // El .env del ambiente (Secret file). Las variables de abajo le ganan al archivo.
                 ENV_FILE = credentials("gc-env-${env.RAMA}")
                 PROYECTO = "gc-${env.RAMA}"
                 TAG = "${env.RAMA}"
-                // main es producción (EC2, instancia compartida con otros proyectos): front en el
-                // 8081 y back en el 8082 (solo 127.0.0.1). test (solo Jenkins local) en 8180/8181.
-                FRONT_PORT = "${env.RAMA == 'main' ? '8081' : '8180'}"
-                BACK_PORT = "${env.RAMA == 'main' ? '8082' : '8181'}"
+                // Puertos del host solo para el Jenkins local (prod 8081/8082, test 8180/8181; el
+                // back siempre en 127.0.0.1). En EC2 no se publican: entra el nginx por la red proxy.
+                FRONT_PORT = "${env.RAMA == 'prod' ? '8081' : '8180'}"
+                BACK_PORT = "${env.RAMA == 'prod' ? '8082' : '8181'}"
             }
             stages {
+                stage('Elegir red') {
+                    steps {
+                        script {
+                            // docker compose lee COMPOSE_FILE en todas las etapas que siguen.
+                            def hayProxy = sh(script: 'docker network inspect proxy > /dev/null 2>&1', returnStatus: true) == 0
+                            env.COMPOSE_FILE = hayProxy ? 'docker-compose.yml:docker-compose.proxy.yml' : 'docker-compose.yml'
+                            echo hayProxy ? "Red proxy: sin puertos en el host, alias ${env.PROYECTO}-front" : 'Sin red proxy: se publican los puertos'
+                        }
+                    }
+                }
+
                 stage('Parar servicios') {
                     steps {
                         echo 'Deteniendo contenedores (los volúmenes de base y archivos se quedan)'
@@ -149,7 +165,7 @@ pipeline {
                     steps {
                         // Desde dentro del front: el catálogo responde a través de nginx y el back.
                         sh 'docker compose -p "$PROYECTO" --env-file "$ENV_FILE" exec -T front wget -qO- "http://127.0.0.1/api/muebles?size=1" > /dev/null'
-                        echo "Desplegado ${env.RAMA} en el puerto ${env.FRONT_PORT}"
+                        echo "Desplegado ${env.RAMA} (${env.COMPOSE_FILE})"
                     }
                 }
             }

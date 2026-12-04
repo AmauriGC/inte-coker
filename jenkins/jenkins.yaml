@@ -2,7 +2,7 @@
 # Los valores ${...} salen del entorno del contenedor o de archivos montados (ver docker-compose.yml).
 
 jenkins:
-  systemMessage: "GC-Confort: integra develop y despliega test y main automáticamente."
+  systemMessage: "GC-Confort: integra develop y despliega test y prod automáticamente."
   numExecutors: 1
   mode: NORMAL
   securityRealm:
@@ -33,8 +33,8 @@ credentials:
               secretBytes: "${readFileBase64:/run/secrets/gc.env}"
           - file:
               scope: GLOBAL
-              id: "gc-env-main"
-              description: ".env de GC-Confort para desplegar main"
+              id: "gc-env-prod"
+              description: ".env de GC-Confort para desplegar prod"
               fileName: ".env"
               secretBytes: "${readFileBase64:/run/secrets/gc.env}"
 
@@ -42,7 +42,7 @@ jobs:
   - script: >
       multibranchPipelineJob('gc-confort') {
         displayName('GC-Confort')
-        description('Pipeline del Jenkinsfile en develop, test y main.')
+        description('Pipeline del Jenkinsfile en develop, test y prod.')
         branchSources {
           branchSource {
             source {
@@ -52,7 +52,7 @@ jobs:
                 traits {
                   gitBranchDiscovery()
                   headWildcardFilter {
-                    includes('develop test main')
+                    includes('develop test prod')
                     excludes('')
                   }
                 }
