@@ -12,6 +12,9 @@ COPY . .
 # Relativa: el navegador llama a su misma dirección y nginx reenvía al back.
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=${VITE_API_URL}
+# Ruta donde se publica la app ("/" o, detrás del proxy de EC2, "/gc-confort/").
+ARG VITE_BASE=/
+ENV VITE_BASE=${VITE_BASE}
 RUN npm run build
 
 # ---------- 2. Servidor ----------

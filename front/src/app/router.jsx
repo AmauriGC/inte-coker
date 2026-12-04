@@ -31,6 +31,7 @@ import ResenasPage from '../resenas/pages/ResenasPage';
 import PerfilVendedorPage from '../vendedor/pages/PerfilVendedorPage';
 import { CategoriasPage, MetricasPage, MiPerfilPage, PanelMueblesPage, PanelPedidosPage, ResenasModeracionPage, RolesPage, SolicitudesPage, TransportistasPage, UsuariosPage } from './paginasPanel';
 
+// basename: la app puede vivir en una ruta (/gc-confort/ en EC2); los enlaces siguen siendo "/...".
 export const router = createBrowserRouter([
   {
     element: <Raiz />,
@@ -88,4 +89,4 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });

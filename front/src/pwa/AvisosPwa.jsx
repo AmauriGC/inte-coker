@@ -104,7 +104,7 @@ export default function AvisosPwa() {
             <X className="size-4" />
           </button>
           <div className="flex items-center gap-3.5 pr-8">
-            <img src="/iconos/icono-192.png" alt="" className="size-14 rounded-[16px]" />
+            <img src={`${import.meta.env.BASE_URL}iconos/icono-192.png`} alt="" className="size-14 rounded-[16px]" />
             <div>
               <p className="font-display text-[17px] font-semibold">Instala GC-Confort</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-gris">
