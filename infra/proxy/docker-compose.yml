@@ -1,0 +1,39 @@
+# Proxy HTTPS de la instancia Apps: una sola configuración HTTPS para todas las apps.
+# En la instancia vive en ~/environment (este archivo y nginx/default.conf son su copia).
+# - nginx recibe 80/443 y entra a cada app por la red Docker "proxy" (alias <proyecto>-<ambiente>-front);
+#   las apps no publican puertos en el host.
+# - certbot renueva los certificados cada 12 h; nginx se recarga cada 12 h para tomarlos.
+# Antes del primer arranque: docker network create proxy
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    networks:
+      - proxy
+    command: /bin/sh -c "while :; do sleep 12h; nginx -s reload; done & exec nginx -g \"daemon off;\""
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: /bin/sh
+    command: >
+      -c "while :; do
+        certbot renew --webroot -w /var/www/certbot;
+        sleep 12h;
+      done"
+
+networks:
+  proxy:
+    external: true
