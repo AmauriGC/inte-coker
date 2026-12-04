@@ -40,7 +40,7 @@ function avisarActualizacion(trabajador) {
 }
 
 /**
- * Registra /sw.js solo en producción. En desarrollo desregistra cualquiera que haya quedado
+ * Registra sw.js (en la ruta base de la app) solo en producción. En desarrollo desregistra cualquiera que haya quedado
  * de un "npm run preview" en el mismo puerto, porque serviría archivos viejos.
  */
 export function registrarServiceWorker() {
@@ -57,7 +57,7 @@ export function registrarServiceWorker() {
 
   window.addEventListener('load', async () => {
     try {
-      const registro = await navigator.serviceWorker.register('/sw.js');
+      const registro = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
       if (registro.waiting && navigator.serviceWorker.controller) avisarActualizacion(registro.waiting);
       registro.addEventListener('updatefound', () => {
         const nuevo = registro.installing;

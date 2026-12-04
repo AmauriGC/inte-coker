@@ -15,11 +15,12 @@ function resolverApi() {
 
 export const API_URL = resolverApi();
 
-/** Origen del back: los archivos subidos se sirven en ORIGEN_API + /uploads/... */
-export const ORIGEN_API = new URL(API_URL).origin;
+/** Raíz del back (API sin el /api final): los archivos subidos se sirven en RAIZ_BACK + /uploads/...
+ * Con el proxy de EC2 incluye la ruta de la app (https://dominio/gc-confort). */
+export const RAIZ_BACK = API_URL.replace(/\/api$/, '');
 
 /** Convierte la ruta relativa que devuelve la API en una URL completa. */
 export function urlArchivo(ruta) {
   if (!ruta) return null;
-  return /^https?:\/\//.test(ruta) ? ruta : ORIGEN_API + ruta;
+  return /^https?:\/\//.test(ruta) ? ruta : RAIZ_BACK + ruta;
 }
