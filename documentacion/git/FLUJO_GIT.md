@@ -4,13 +4,13 @@
 > `https://github.com/AmauriGC/inte-coker`.
 > Proyecto **individual**: las reglas de revisión se adaptan (ver sección 6).
 
-## 1. Modelo: trunk-based con 3 ramas de ambiente
+## 1. Modelo: trunk-based con 3 ramas de ambiente y main congelada
 
 Se trabaja en ramas cortas que salen de `develop` y vuelven a `develop` por Pull
 Request. `develop` es el tronco.
 
 ```
-     main            <- producción (despliegue automático, fase Jenkins)
+     prod            <- producción (despliegue automático, fase Jenkins)
       │  (PR de promoción desde test)
      test            <- ambiente de pruebas (despliegue automático, fase Jenkins)
       │  (PR de promoción desde develop)
@@ -20,20 +20,23 @@ Request. `develop` es el tronco.
 ```
 
 Regla de oro: **el trabajo baja hacia `develop` y sube hacia arriba
-(`develop → test → main`), nunca al revés.**
+(`develop → test → prod`), nunca al revés.**
 
 - `develop` es la rama por defecto del repo y la base de toda rama de trabajo.
 - `test` recibe de `develop` cuando hay un conjunto de cambios listo para probar.
-- `main` recibe de `test` cuando la versión se verificó.
+- `prod` recibe de `test` cuando la versión se verificó.
+- `main` guarda la subida inicial y ya no se toca: no recibe PR ni se despliega
+  (flujo de la materia: `main` → `develop` → PR → `test` → PR → `prod`). `prod` salió de `main`.
 
 ## 2. Ramas protegidas
 
-`main`, `test` y `develop` están protegidas en GitHub: no aceptan push directo,
+`main`, `prod`, `test` y `develop` están protegidas en GitHub: no aceptan push directo,
 `--force` ni borrado. Solo se integran por Pull Request.
 
 | Rama | Recibe de | Para qué sirve | Despliegue (fase Jenkins) |
 |---|---|---|---|
-| `main` | `test` | Versión estable | Producción, al hacer push |
+| `prod` | `test` | Versión estable | Producción, al hacer push |
+| `main` | Nada (congelada) | Subida inicial | No se despliega |
 | `test` | `develop` | Pruebas integradas | Ambiente de pruebas, al hacer push |
 | `develop` | `feat/* fix/* docs/* ...` | Trabajo diario | Solo compila y corre pruebas |
 
@@ -87,11 +90,11 @@ Siempre por Pull Request:
 ```powershell
 # develop -> test
 gh pr create --base test --head develop --title "QA: integra <tema>"
-# test -> main
-gh pr create --base main --head test --title "Release: v<x.y.z>"
+# test -> prod
+gh pr create --base prod --head test --title "Release: v<x.y.z>"
 ```
 
-Nada llega a `main` sin pasar por `test`. Al liberar en `main` se crea una
+Nada llega a `prod` sin pasar por `test`. Al liberar en `prod` se crea una
 etiqueta: `git tag v0.1.0; git push origin v0.1.0`.
 
 ## 6. Pull Requests (autorrevisión)
@@ -107,12 +110,12 @@ pero antes de fusionar se revisa:
 - [ ] La rama no está atrás de `develop`.
 - [ ] El MD de la fase se actualizó.
 
-Jenkins (fase 9) corre el pipeline al llegar a `develop`, `test` y `main`; si queda en rojo, se
+Jenkins (fase 9) corre el pipeline al llegar a `develop`, `test` y `prod`; si queda en rojo, se
 corrige con otro PR antes de promover.
 
 ## 7. Reglas rápidas
 
-- Nunca commitear ni hacer push directo a `main`, `test` o `develop`.
+- Nunca commitear ni hacer push directo a `main`, `prod`, `test` o `develop`.
 - Siempre `git pull` de `develop` antes de empezar y antes de subir la rama.
 - Nunca `git push --force` en ramas protegidas ni `git rebase` de ramas publicadas.
 - Antes de commitear: `git status` y `git diff --cached --stat`.
