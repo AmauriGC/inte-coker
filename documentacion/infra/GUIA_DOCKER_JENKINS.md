@@ -276,3 +276,21 @@ El certificado se renueva solo (certbot cada 12 h) y nginx se recarga cada 12 h 
 Primer arranque del proxy: `docker network create proxy` y luego `docker compose up -d`.
 Si cambia un dominio, `PUBLIC_URL` en la credencial del ambiente y un build. Detalle en
 `md/hechos/FASE_24_https_ec2.md`.
+
+### MySQL compartido (fase 30)
+
+En EC2 los proyectos no levantan su propio MySQL: todos usan `mysql-compartido`, que vive en
+`~/environment` junto al proxy (copia en `infra/proxy/`) y publica el único 3306. Cada back entra
+a la red Docker `db` y se conecta con el usuario de su proyecto, que solo ve sus bases
+(`gc_prod` y `gc_test` para GC-Confort). Los usuarios se crean con `infra/proxy/mysql/01-usuarios.sh`
+a partir de las variables `BD_USUARIO_<PROYECTO>` del `.env` de `~/environment`. En local nada
+cambia: el compose levanta su MySQL y entra como `root`.
+
+| Para | Comando (en `~/environment`) |
+|---|---|
+| Estado del MySQL | `docker compose ps mysql` |
+| Consola como root | `docker exec -it mysql-compartido sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot'` |
+| Crear o actualizar usuarios | `docker exec mysql-compartido /docker-entrypoint-initdb.d/01-usuarios.sh` |
+| Respaldo de una base | `docker exec mysql-compartido sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysqldump -uroot --single-transaction gc_prod' > gc_prod.sql` |
+
+Detalle y pasos para sumar un proyecto en `md/en_progreso/FASE_30_mysql_compartido.md`.

@@ -4,13 +4,26 @@
 #   proxy (80/443), que vive en ~/environment de la instancia (copia en infra/proxy/).
 # - El front entra a la red proxy con el alias <proyecto>-front (gc-prod-front, gc-test-front),
 #   que es el nombre que usa el default.conf del nginx.
+# - No levanta su propio MySQL: el back entra a la red "db" y usa mysql-compartido de
+#   ~/environment con su usuario (DB_USERNAME y DB_PASSWORD del .env del ambiente) y su base
+#   (DB_NAME: gc_prod o gc_test).
 # - El front se compila para vivir en /gc-confort/: el nginx del proxy publica cada proyecto en
 #   su ruta del mismo dominio y le quita ese prefijo antes de pasarle la petición.
 # PROYECTO lo pone el pipeline (gc-test o gc-prod).
 
 services:
+  mysql:
+    # En EC2 no se levanta (usa mysql-compartido); fuera de EC2 este archivo no se suma y el MySQL arranca normal.
+    profiles: ["local"]
+
   back:
     ports: !reset []
+    depends_on: !reset {}
+    environment:
+      DB_HOST: mysql-compartido
+    networks:
+      - default
+      - db
 
   front:
     build:
@@ -26,4 +39,6 @@ services:
 
 networks:
   proxy:
+    external: true
+  db:
     external: true

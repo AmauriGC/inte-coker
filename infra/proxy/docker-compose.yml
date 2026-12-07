@@ -3,7 +3,10 @@
 # - nginx recibe 80/443 y entra a cada app por la red Docker "proxy" (alias <proyecto>-<ambiente>-front);
 #   las apps no publican puertos en el host.
 # - certbot renueva los certificados cada 12 h; nginx se recarga cada 12 h para tomarlos.
-# Antes del primer arranque: docker network create proxy
+# - mysql-compartido: un solo MySQL para todos los proyectos, en la red Docker "db". Cada back entra a
+#   esa red y se conecta con su propio usuario (ver mysql/01-usuarios.sh), que solo ve sus bases.
+# Antes del primer arranque: docker network create proxy && docker network create db
+# y el .env junto a este archivo (copia de .env.example, permisos 600).
 services:
   nginx:
     image: nginx:1.27-alpine
@@ -34,6 +37,38 @@ services:
         sleep 12h;
       done"
 
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-compartido
+    restart: unless-stopped
+    # Memoria contenida para la instancia: buffer pool chico y sin performance_schema.
+    command:
+      - --innodb-buffer-pool-size=256M
+      - --performance-schema=OFF
+    # MYSQL_ROOT_PASSWORD y las BD_USUARIO_<PROYECTO> que lee el script de usuarios.
+    env_file: .env
+    environment:
+      # root solo entra desde dentro del contenedor aunque el 3306 esté abierto.
+      MYSQL_ROOT_HOST: localhost
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-datos:/var/lib/mysql
+      - ./mysql/01-usuarios.sh:/docker-entrypoint-initdb.d/01-usuarios.sh:ro
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql-datos:
+
 networks:
   proxy:
+    external: true
+  db:
     external: true
