@@ -61,6 +61,26 @@ Tiene el mismo compose de `~/environment` y el certificado de `crisgc.duckdns.or
 `default.conf` se quedó en la etapa 1 (sin bloque 443) y nginx no se recarga al renovar. En
 GC-Confort se hizo completo; Ergon queda para corregirse aparte.
 
+## Actualización: proxy por rutas y configuración sencilla (07/12/2026)
+
+Después de esta fase el proxy pasó a un dominio por ambiente (`leocrisvi.duckdns.org` para prod y
+`leocrisvi-test.duckdns.org` para test) con cada proyecto en su ruta, y ya no usa
+`host.docker.internal:8081`. El `default.conf` se simplificó para que se parezca al ejemplo de la
+clase (`gcca-pmng`):
+
+- Un `server` 80 para el reto de Let's Encrypt y la redirección a `https://`.
+- Un `server` 443 por dominio, con su certificado y un `location /gc-confort/` que quita el prefijo
+  y reenvía al front por la red Docker `proxy` (`gc-prod-front` o `gc-test-front`).
+- Se conservan `client_max_body_size 60m`, para los modelos 3D, y `resolver 127.0.0.11` con
+  `set $app`, para que nginx arranque aunque un front esté apagado y no se quede con la IP vieja
+  cuando Jenkins recrea el contenedor.
+- Se quitaron `http2`, `ssl_protocols`, `proxy_read_timeout`, `default_server`, la página de
+  inicio y el `location = /gc-confort`: la URL se comparte siempre con la `/` final.
+
+Pruebas: `nginx -t` y `nginx -s reload` en la instancia; `/gc-confort/` responde 200 en prod y en
+test, `http://` responde 301 hacia `https://` y `/gc-confort/api/` llega al back (401 sin
+sesión). La copia versionada es `infra/proxy/nginx/default.conf` y es igual a la de la instancia.
+
 ## Pendientes al cerrar
 
 - Probar en Android e iPhone el AR (HU-I04) y, cuando se haga, Web Push (HU-C12): ya no los
