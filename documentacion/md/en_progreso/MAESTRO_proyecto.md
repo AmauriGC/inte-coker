@@ -104,7 +104,7 @@ el JWT y se validan con `@PreAuthorize`.
 | 27 | `md/hechos/FASE_27_cerrar_sesion_todos.md` | hecho |
 | 28 | `md/en_progreso/FASE_28_ar_telefono.md` | en progreso |
 | 29 | `md/en_progreso/FASE_29_push.md` | en progreso |
-| 30 | `md/en_progreso/FASE_30_mysql_compartido.md` | en progreso |
+| 30 | `md/hechos/FASE_30_mysql_compartido.md` | hecho |
 
 ## Pendientes después de las fases
 
