@@ -293,4 +293,4 @@ cambia: el compose levanta su MySQL y entra como `root`.
 | Crear o actualizar usuarios | `docker exec mysql-compartido /docker-entrypoint-initdb.d/01-usuarios.sh` |
 | Respaldo de una base | `docker exec mysql-compartido sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysqldump -uroot --single-transaction gc_prod' > gc_prod.sql` |
 
-Detalle y pasos para sumar un proyecto en `md/en_progreso/FASE_30_mysql_compartido.md`.
+Detalle y pasos para sumar un proyecto en `md/hechos/FASE_30_mysql_compartido.md`.

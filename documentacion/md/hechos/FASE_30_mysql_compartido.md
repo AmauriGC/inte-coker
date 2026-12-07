@@ -1,8 +1,8 @@
 # FASE 30 · MySQL compartido en la instancia Apps
 
 - Maestro: MAESTRO_proyecto.md
-- Estado: En progreso
-- Fecha: 07/12/2026
+- Estado: Hecho
+- Fecha: 07/12/2026 (PR #286, #287 a test, #288 a prod)
 - Traza: rúbrica de despliegue, cláusula 4 ("un único puerto 3306 para MySQL")
 
 ## Objetivo
@@ -41,10 +41,13 @@ Cada back crea su base al arrancar (`createDatabaseIfNotExist=true`): `gc_prod` 
 - [x] Instancia: red `db`, `.env` con contraseñas aleatorias y `mysql-compartido` arriba.
 - [x] Datos copiados con `mysqldump`: `catalogo_muebles` de `gc-test` a `gc_test` y de `gc-prod`
   a `gc_prod` (21 tablas, mismas filas).
-- [ ] Credenciales `gc-env-test` y `gc-env-prod` de Jenkins: `DB_NAME=gc_<ambiente>`,
+- [x] Credenciales `gc-env-test` y `gc-env-prod` de Jenkins: `DB_NAME=gc_<ambiente>`,
   `DB_USERNAME=gc` y `DB_PASSWORD` igual a `BD_USUARIO_GC`.
-- [ ] Desplegar test y luego prod; apagar `gc-test-mysql-1` y `gc-prod-mysql-1`.
-- [ ] Security group: regla del 3306.
+- [x] Desplegado en test (job `GC-test` #3) y luego en prod (job `GC` #2). Antes de prod se
+  volvió a copiar `catalogo_muebles` a `gc_prod`.
+- [x] `gc-test-mysql-1` y `gc-prod-mysql-1` apagados con `--restart=no`; sus contenedores y
+  volúmenes se conservan por si hay que regresar.
+- [x] Security group: regla del 3306.
 
 ## Pruebas
 
@@ -53,6 +56,11 @@ Cada back crea su base al arrancar (`createDatabaseIfNotExist=true`): `gc_prod` 
   responde `Access denied`; `show databases` solo muestra las suyas.
 - root desde otro contenedor: `Access denied` (solo entra por `localhost`).
 - Conteo de filas por tabla igual entre origen y destino en test y prod.
+- Después de desplegar: los backs de test y prod están en la red `db` con
+  `DB_HOST=mysql-compartido`; en `mysql-compartido` hay conexiones de `gc` a `gc_test` y a
+  `gc_prod`, y los MySQL viejos quedaron con 0 conexiones.
+- Con los MySQL viejos apagados, `/gc-confort/` y `/gc-confort/api/muebles` responden 200 en
+  los dos dominios. RAM disponible: ~1.77 GB (antes ~1.6 GB).
 
 ## Sumar un proyecto
 
@@ -64,8 +72,16 @@ Cada back crea su base al arrancar (`createDatabaseIfNotExist=true`): `gc_prod` 
 5. Su back entra a la red externa `db`; su compose de EC2 no levanta MySQL propio.
 6. Limitar la JVM del back (`-Xmx256m`) para que quepan los 6 backs.
 
+## Pendientes al cerrar
+
+- Cuando se confirme que todo sigue bien, borrar los contenedores `gc-prod-mysql-1` y
+  `gc-test-mysql-1` y los volúmenes `gc-prod_datos`, `gc-test_datos` y `gc-main_*`.
+- Crear los usuarios de los otros dos proyectos cuando se monten (sección "Sumar un proyecto").
+
 ## Deshacer
 
 Las credenciales tienen respaldo `.bak-2026-12-07` en la laptop, y los MySQL viejos y sus
-volúmenes (`gc-prod_datos`, `gc-test_datos`) siguen intactos hasta cerrar la fase. Para regresar:
-credencial anterior en Jenkins y desplegar un commit sin este cambio.
+volúmenes (`gc-prod_datos`, `gc-test_datos`) siguen intactos. Para regresar: credencial anterior
+en Jenkins, `docker update --restart=unless-stopped` y `docker start` del MySQL viejo, y
+desplegar un commit sin este cambio. Los datos escritos después del cambio quedan solo en
+`mysql-compartido`.
