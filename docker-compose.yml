@@ -36,7 +36,8 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-catalogo_muebles}
-      DB_USERNAME: root
+      # En local es root del MySQL de este compose; en EC2, el usuario del proyecto en el MySQL compartido.
+      DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el .env}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
