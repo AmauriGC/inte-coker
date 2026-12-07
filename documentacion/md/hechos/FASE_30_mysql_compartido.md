@@ -45,8 +45,8 @@ Cada back crea su base al arrancar (`createDatabaseIfNotExist=true`): `gc_prod` 
   `DB_USERNAME=gc` y `DB_PASSWORD` igual a `BD_USUARIO_GC`.
 - [x] Desplegado en test (job `GC-test` #3) y luego en prod (job `GC` #2). Antes de prod se
   volvió a copiar `catalogo_muebles` a `gc_prod`.
-- [x] `gc-test-mysql-1` y `gc-prod-mysql-1` apagados con `--restart=no`; sus contenedores y
-  volúmenes se conservan por si hay que regresar.
+- [x] `gc-test-mysql-1` y `gc-prod-mysql-1` apagados y luego borrados, junto con los volúmenes
+  `gc-test_datos`, `gc-prod_datos` y `gc-main_datos` (unos 640 MB).
 - [x] Security group: regla del 3306.
 
 ## Pruebas
@@ -74,14 +74,13 @@ Cada back crea su base al arrancar (`createDatabaseIfNotExist=true`): `gc_prod` 
 
 ## Pendientes al cerrar
 
-- Cuando se confirme que todo sigue bien, borrar los contenedores `gc-prod-mysql-1` y
-  `gc-test-mysql-1` y los volúmenes `gc-prod_datos`, `gc-test_datos` y `gc-main_*`.
+- Borrar el volumen `gc-main_archivos` (1.6 MB, sin uso).
 - Crear los usuarios de los otros dos proyectos cuando se monten (sección "Sumar un proyecto").
 
 ## Deshacer
 
-Las credenciales tienen respaldo `.bak-2026-12-07` en la laptop, y los MySQL viejos y sus
-volúmenes (`gc-prod_datos`, `gc-test_datos`) siguen intactos. Para regresar: credencial anterior
-en Jenkins, `docker update --restart=unless-stopped` y `docker start` del MySQL viejo, y
-desplegar un commit sin este cambio. Los datos escritos después del cambio quedan solo en
-`mysql-compartido`.
+Los MySQL viejos y sus volúmenes ya se borraron: los datos de GC-Confort viven solo en
+`mysql-compartido` (`gc_prod` y `gc_test`). Para volver a un MySQL por ambiente: `mysqldump` de
+la base desde `mysql-compartido`, desplegar un commit anterior a este cambio con la credencial
+anterior (respaldo `.bak-2026-12-07` en la laptop) e importar el respaldo en el MySQL nuevo del
+ambiente.
