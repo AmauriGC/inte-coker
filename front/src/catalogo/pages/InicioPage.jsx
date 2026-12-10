@@ -4,12 +4,10 @@ import { Link, useNavigate } from 'react-router';
 import { useSesion } from '../../auth/context/SesionContext';
 import Boton from '../../common/components/Boton';
 import EstadoVacio from '../../common/components/EstadoVacio';
-import ImagenMueble from '../../common/components/ImagenMueble';
 import Logo from '../../common/components/Logo';
 import Pagina from '../../common/components/Pagina';
 import { useConsulta } from '../../common/hooks/useConsulta';
-import { estiloCategoria } from '../../common/utils/categorias';
-import { precio, primerNombre } from '../../common/utils/formato';
+import { primerNombre } from '../../common/utils/formato';
 import { useAvisos } from '../../notificaciones/context/AvisosContext';
 import { catalogoApi } from '../api/catalogoApi';
 import ChipsCategorias from '../components/ChipsCategorias';
@@ -53,7 +51,7 @@ export default function InicioPage() {
       {destacados.cargando && !destacados.datos ? (
         <div className="esqueleto h-[420px] rounded-[30px] lg:h-80" />
       ) : lista[0] ? (
-        <Portada mueble={lista[0]} />
+        <></>
       ) : null}
 
       <section className="mt-6">
