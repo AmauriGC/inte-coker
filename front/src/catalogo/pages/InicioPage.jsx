@@ -22,40 +22,6 @@ const PASOS = [
   { Icono: Sparkles, titulo: 'Decide tranquilo', texto: 'Guarda tus favoritos para después.' },
 ];
 
-function Portada({ mueble }) {
-  const { tinte } = estiloCategoria(mueble.categoria?.slug);
-  return (
-    <motion.section
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
-      className="relative overflow-hidden rounded-[30px] p-5 lg:grid lg:grid-cols-2 lg:items-center lg:p-8"
-      style={{ backgroundColor: tinte }}
-    >
-      <div className="relative z-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12px] font-bold text-terracota">
-          <span className="size-1.5 rounded-full bg-terracota" /> Nuevo · {mueble.nombre}
-        </span>
-        <h2 className="mt-3 max-w-[15ch] font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] lg:text-[42px]">
-          Míralo en tu sala antes de comprarlo
-        </h2>
-        <p className="mt-2 text-[14px] text-texto">Desde {precio(mueble.precio)}</p>
-      </div>
-      <Link to={`/mueble/${mueble.slug}`} className="relative -mx-2 my-2 block h-52 lg:h-72" aria-label={`Ver ${mueble.nombre}`}>
-        <div aria-hidden className="absolute inset-x-[18%] bottom-3 h-5 animate-sombra rounded-[50%] bg-black/30 blur-md" />
-        <ImagenMueble mueble={mueble} sombra={false} redondeo="" prioridad className="size-full animate-flotar bg-transparent!" />
-      </Link>
-      <div className="relative z-10 flex gap-2 lg:col-start-1">
-        <Boton a={`/mueble/${mueble.slug}`} icono={Rotate3d} className="flex-1 lg:flex-none">
-          Ver en 3D
-        </Boton>
-        <Boton a={`/mueble/${mueble.slug}`} variante="acento" icono={ScanLine} className="flex-1 lg:flex-none">
-          Probar en AR
-        </Boton>
-      </div>
-    </motion.section>
-  );
-}
 
 export default function InicioPage() {
   const { usuario } = useSesion();
